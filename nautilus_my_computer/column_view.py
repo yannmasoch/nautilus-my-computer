@@ -24,6 +24,7 @@ from nautilus_my_computer.common import (
     _icon_name_renders,
     _log,
     _native,
+    _native_label,
 )
 from nautilus_my_computer.context_menu import (
     ContextMenu,
@@ -1140,6 +1141,10 @@ class _ColumnViewHost:
         if not column.is_item_selected(row.item):
             column.select_only_item(row.item)
         targets = column.selected_uris()
+        # Native paste-into: only for exactly one selected folder. Otherwise
+        # the menu pastes into the folder this column shows.
+        paste_into_row = len(targets) == 1 and row.is_dir
+        paste_uri = uri if paste_into_row else column.folder_uri
         content_type = row.content_type or "application/octet-stream"
         default_app = Gio.AppInfo.get_default_for_type(content_type, False)
         open_with_template = _native("Open With %s")
@@ -1181,9 +1186,10 @@ class _ColumnViewHost:
             clipboard_actions_section(
                 cut_action=lambda: self._copy_to_clipboard(targets, cut=True),
                 copy_action=lambda: self._copy_to_clipboard(targets, cut=False),
-                paste_action=(lambda: self._paste_into_folder(uri))
+                paste_action=(lambda: self._paste_into_folder(paste_uri))
                 if self._clipboard_has_pasteable_files()
                 else None,
+                paste_label=_native_label("_Paste Into Folder") if paste_into_row else None,
                 move_to_action=lambda: self._show_destination_picker(targets, move=True),
                 copy_to_action=lambda: self._show_destination_picker(targets, move=False),
             ),
