@@ -51,6 +51,7 @@ VIEW_COLUMN = "column"
 # internal sorter vocabulary. Keeping the public GSettings/action boundary in
 # Nautilus terms lets the copied View Options menu retain its original targets;
 # conversion happens once, immediately before a MyComputerColumn consumes it.
+_NAUTILUS_CLIPBOARD_MIME = "x-special/gnome-copied-files"
 _COLUMN_SORT_TOKENS = frozenset(("name", "date_modified", "size", "type"))
 _COLUMN_SORT_TO_CANONICAL = {"date_modified": "mtime"}
 _COLUMN_SORT_ACTION_GROUP = "mc-column"
@@ -1327,7 +1328,7 @@ class _ColumnViewHost:
         file_provider = Gdk.ContentProvider.new_for_value(value)
         nautilus_data = "\n".join(["cut" if cut else "copy", *uris]).encode()
         nautilus_provider = Gdk.ContentProvider.new_for_bytes(
-            "x-special/gnome-copied-files", GLib.Bytes.new(nautilus_data)
+            _NAUTILUS_CLIPBOARD_MIME, GLib.Bytes.new(nautilus_data)
         )
         provider = Gdk.ContentProvider.new_union([file_provider, nautilus_provider])
         self._clipboard.set_content(provider)
@@ -1357,7 +1358,9 @@ class _ColumnViewHost:
         only after the user chooses Paste.
         """
         formats = self._clipboard.get_formats()
-        return formats.contain_gtype(Gdk.FileList.__gtype__)
+        return formats.contain_gtype(Gdk.FileList.__gtype__) or formats.contain_mime_type(
+            _NAUTILUS_CLIPBOARD_MIME
+        )
 
     def _set_miller_clipboard_state(self, uris: list[str], *, cut: bool) -> None:
         """Synchronize paste availability and visible cut rows with GTK clipboard state."""
@@ -1398,15 +1401,29 @@ class _ColumnViewHost:
         components.set_row_active(row.row_node(), False)
 
     def _paste_into_folder(self, destination_uri: str) -> None:
-        """Paste known Miller sources, or read an external file list on demand."""
+        """Paste our own sources, else read the clipboard on this explicit request.
+
+        The cut bit comes from the clipboard itself (x-special/gnome-copied-files),
+        so a Cut made in List/Grid, another window or after a restart still moves.
+        A plain file list from another app has no such bit and is a Copy."""
         if self._clipboard_uris:
             self._paste_uris_into_folder(
                 self._clipboard_uris, destination_uri, cut=self._clipboard_is_cut
             )
             return
-        if not self._clipboard_has_pasteable_files():
-            return
+        formats = self._clipboard.get_formats()
+        if formats.contain_mime_type(_NAUTILUS_CLIPBOARD_MIME):
+            self._clipboard.read_async(
+                [_NAUTILUS_CLIPBOARD_MIME],
+                GLib.PRIORITY_DEFAULT,
+                None,
+                self._on_nautilus_clipboard_stream,
+                destination_uri,
+            )
+        elif formats.contain_gtype(Gdk.FileList.__gtype__):
+            self._read_file_list_for_paste(destination_uri)
 
+    def _read_file_list_for_paste(self, destination_uri: str) -> None:
         self._clipboard.read_value_async(
             Gdk.FileList.__gtype__,
             GLib.PRIORITY_DEFAULT,
@@ -1415,10 +1432,42 @@ class _ColumnViewHost:
             destination_uri,
         )
 
+    def _on_nautilus_clipboard_stream(
+        self, clipboard: Gdk.Clipboard, result: Gio.AsyncResult, destination_uri: str
+    ) -> None:
+        """Read the Nautilus clipboard stream to the end, then paste."""
+        try:
+            stream, _mime = clipboard.read_finish(result)
+        except GLib.Error as error:
+            _log(f"Could not open Nautilus clipboard stream: {error.message}")
+            self._read_file_list_for_paste(destination_uri)
+            return
+        chunks: list[bytes] = []
+
+        def on_chunk(source: Gio.InputStream, chunk_result: Gio.AsyncResult) -> None:
+            try:
+                chunk = source.read_bytes_finish(chunk_result).get_data()
+            except GLib.Error as error:
+                _log(f"Could not read Nautilus clipboard data: {error.message}")
+                source.close_async(GLib.PRIORITY_DEFAULT, None, None, None)
+                return
+            if chunk:
+                chunks.append(bytes(chunk))
+                source.read_bytes_async(65536, GLib.PRIORITY_DEFAULT, None, on_chunk)
+                return
+            source.close_async(GLib.PRIORITY_DEFAULT, None, None, None)
+            cut, uris = uri_utils.parse_copied_files(b"".join(chunks))
+            if uris:
+                self._paste_uris_into_folder(uris, destination_uri, cut=cut)
+            else:
+                self._read_file_list_for_paste(destination_uri)
+
+        stream.read_bytes_async(65536, GLib.PRIORITY_DEFAULT, None, on_chunk)
+
     def _on_external_file_list_read(
         self, clipboard: Gdk.Clipboard, result: Gio.AsyncResult, destination_uri: str
     ) -> None:
-        """Paste a Nautilus Copy file list after an explicit user request."""
+        """Paste a plain file list (no cut bit, so a Copy) after an explicit Paste."""
         try:
             file_list = clipboard.read_value_finish(result)
             uris = [file.get_uri() for file in file_list.get_files()]
@@ -1426,20 +1475,17 @@ class _ColumnViewHost:
             _log(f"Could not read clipboard files for paste: {error}")
             return
         if uris:
-            # Nautilus's private cut bit is mirrored through
-            # NativeCutStateObserver when its source is in this window. A
-            # plain external Gdk.FileList is a Copy, matching GTK semantics.
-            self._paste_uris_into_folder(uris, destination_uri, cut=self._clipboard_is_cut)
+            self._paste_uris_into_folder(uris, destination_uri, cut=False)
 
     def _paste_uris_into_folder(
         self, source_uris: list[str], destination_uri: str, *, cut: bool
     ) -> None:
-        """Submit a paste; Nautilus accepting it releases the clipboard."""
+        """Submit a paste. Only a cut releases the clipboard; a copy can paste again."""
         self._dispatch_copy_move(
             source_uris,
             destination_uri,
             move=cut,
-            on_started=self._clear_clipboard_after_paste,
+            on_started=self._clear_clipboard_after_paste if cut else None,
         )
 
     def _dispatch_copy_move(
@@ -1554,14 +1600,18 @@ class _ColumnViewHost:
         return True
 
     def paste_into_focused_folder(self) -> bool:
-        """Paste into the focused Miller folder (the Ctrl+V target)."""
+        """Paste into the last folder of the chain (the Ctrl+V target).
+
+        Selecting a folder opens it as the last column, so that is the selected
+        folder; with a file selected it is the folder holding that file."""
         column = self._focused_column()
-        if column is None or not self._clipboard_has_pasteable_files():
+        if column is None or not self.columns or not self._clipboard_has_pasteable_files():
             return False
-        item = column.selected_item()
-        if item is not None and not item.is_dir:
-            return False
-        destination_uri = item.uri if item is not None else column.folder_uri
+        item = column.selected_item() if column.selection_count() == 1 else None
+        if item is not None and item.is_dir and column is self.columns[-1]:
+            destination_uri = item.uri
+        else:
+            destination_uri = self.columns[-1].folder_uri
         self._paste_into_folder(destination_uri)
         return True
 
