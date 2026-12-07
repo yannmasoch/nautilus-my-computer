@@ -597,9 +597,6 @@ _CSS = b"""
 .mc-column-list > row > .mc-column-row-content {
     padding: 6px 8px;
 }
-.mc-column-list > row > .mc-column-row-content.mc-row-cut {
-    opacity: 0.50;
-}
 .mc-column.mc-drop-over {
     outline: 1px solid @accent_bg_color;
     outline-offset: -1px;
