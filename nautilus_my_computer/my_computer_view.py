@@ -1086,25 +1086,20 @@ def _migrate_legacy_hidden_keys(ext) -> None:
     if not ext._gsettings:
         return
     hidden = dict(ext._gsettings.get_value("hidden-drives").unpack())
-    migrated = False
-    for m in _disk_data.values():
-        if m.is_mounted or m.is_gio or m.key.startswith("vol:") or m.key in hidden:
-            continue
-        legacy = f"vol:{m.display_name}"
-        if legacy in hidden:
-            hidden[m.key] = hidden[legacy]
-            migrated = True
-    if not migrated:
+    legacy = {k[len("vol:") :]: v for k, v in hidden.items() if k.startswith("vol:")}
+    if not legacy:
         return
-    # Drop a legacy entry only once no volume of that name is left to migrate.
-    for legacy in [k for k in hidden if k.startswith("vol:")]:
-        name = legacy[len("vol:") :]
-        if any(
-            not m.is_mounted and not m.is_gio and m.display_name == name
-            for m in _disk_data.values()
-        ):
-            del hidden[legacy]
-    ext._gsettings.set_value("hidden-drives", GLib.Variant("a{ss}", hidden))
+    for name in legacy:
+        del hidden[f"vol:{name}"]
+    for m in _disk_data.values():
+        if m.is_mounted or m.is_gio or m.key.startswith("vol:"):
+            continue
+        if m.display_name in legacy:
+            hidden.setdefault(m.key, legacy[m.display_name])
+    # Legacy entries with no matching unmounted volume are dropped too: the old
+    # key can no longer match anything, so keeping it only leaves dead state.
+    if hidden != dict(ext._gsettings.get_value("hidden-drives").unpack()):
+        ext._gsettings.set_value("hidden-drives", GLib.Variant("a{ss}", hidden))
 
 
 def _refresh(mounts: list[MountInfo]) -> bool:
