@@ -1392,7 +1392,7 @@ class _ColumnViewHost:
 
     def _set_cut_rows(self) -> None:
         """Apply persistent cut state to rows represented by our clipboard."""
-        cut_uris = set(self._clipboard_uris)
+        cut_uris = set(self._clipboard_uris) if self._clipboard_is_cut else set()
         for column in self.columns:
             column.apply_cut_uris(cut_uris)
 
