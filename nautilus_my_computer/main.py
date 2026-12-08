@@ -575,6 +575,10 @@ _WINDOW_SHORTCUTS: dict[tuple[int, int], str] = {
     ): "_new_folder_in_column_focused_folder",
     (0, Gdk.KEY_F2): "_rename_column_focused_folder",
     (0, Gdk.KEY_Delete): "_trash_column_focused_folder",
+    (
+        int(Gdk.ModifierType.SHIFT_MASK),
+        Gdk.KEY_Delete,
+    ): "_delete_column_focused_folder_permanently",
 }
 
 # Unmodified keys that must reach the toolbar's own MANAGED GtkShortcutController
@@ -1196,6 +1200,14 @@ class MyComputerExtension(GObject.GObject, Nautilus.MenuProvider):
         if isinstance(win.get_focus(), Gtk.Editable):
             return False
         return column_view.trash_focused_folder(self, win)
+
+    def _delete_column_focused_folder_permanently(self, win: Gtk.Window) -> bool:
+        """Shift+Delete: permanently delete the selected local Miller item."""
+        if not self._active_slot_showing_column(win):
+            return False
+        if isinstance(win.get_focus(), Gtk.Editable):
+            return False
+        return column_view.delete_focused_folder_permanently(self, win)
 
     def _cut_column_focused_folder(self, win: Gtk.Window) -> bool:
         """Ctrl+X: put the selected Miller folder on the clipboard as a cut."""

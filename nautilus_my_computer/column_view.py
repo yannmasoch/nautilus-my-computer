@@ -1273,6 +1273,12 @@ class _ColumnViewHost:
             "TrashURIs", GLib.Variant("(asa{sv})", (uris, {})), uris[0]
         )
 
+    def _delete_permanently(self, uris: list[str]) -> None:
+        """Run Nautilus's own delete operation, which asks for confirmation itself."""
+        self._call_nautilus_file_operation(
+            "DeleteURIs", GLib.Variant("(asa{sv})", (uris, {})), uris[0]
+        )
+
     def _call_nautilus_file_operation(
         self, method: str, parameters: GLib.Variant, uri: str, *, on_started=None
     ) -> None:
@@ -1535,6 +1541,15 @@ class _ColumnViewHost:
         if not uris or not all(uri.startswith("file://") for uri in uris):
             return False
         self._move_to_trash(column, uris)
+        return True
+
+    def delete_focused_folder_permanently(self) -> bool:
+        """Permanently delete the focused local Miller item (the Shift+Delete target)."""
+        column = self._focused_column()
+        uris = column.selected_uris() if column is not None else []
+        if not uris or not all(uri.startswith("file://") for uri in uris):
+            return False
+        self._delete_permanently(uris)
         return True
 
     def copy_focused_folder_to_clipboard(self, *, cut: bool) -> bool:
@@ -2960,6 +2975,12 @@ def rename_focused_folder(ext, win: Gtk.Window) -> bool:
     """Dispatch the window-level F2 shortcut to the active slot's Miller host."""
     host = _host_for_window(ext, win)
     return host.rename_focused_folder() if host is not None else False
+
+
+def delete_focused_folder_permanently(ext, win: Gtk.Window) -> bool:
+    """Dispatch the window-level Shift+Delete shortcut to the active slot's Miller host."""
+    host = _host_for_window(ext, win)
+    return host.delete_focused_folder_permanently() if host is not None else False
 
 
 def trash_focused_folder(ext, win: Gtk.Window) -> bool:
