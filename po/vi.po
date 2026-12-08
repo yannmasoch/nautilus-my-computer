@@ -1,0 +1,455 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the My Computer for Nautilus package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: My Computer for Nautilus 0.13.3\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-01 11:48-0800\n"
+"PO-Revision-Date: 2026-11-14 07:51+0000\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: none\n"
+"Language: vi\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: nautilus_my_computer/bookmarks.py
+msgid "Change Icon"
+msgstr "Thay đổi biểu tượng"
+
+#: nautilus_my_computer/bookmarks.py
+#, fuzzy
+msgid "Search icons…"
+msgstr "Search icons…"
+
+#: nautilus_my_computer/bookmarks.py
+msgid "Reset"
+msgstr "Đặt lại"
+
+#: nautilus_my_computer/column_view.py
+msgid "Select"
+msgstr "Chọn"
+
+#: nautilus_my_computer/column_view.py
+msgid "Beta"
+msgstr "Bản beta"
+
+#: nautilus_my_computer/column_view.py
+msgid "Early access feature. It may contain bugs or inconsistencies."
+msgstr ""
+"Tính năng truy cập sớm. Có thể chứa lỗi hoặc hành vi có thể không nhất quán."
+
+#: nautilus_my_computer/column_view.py
+msgid "Column View"
+msgstr "Chế độ xem kiểu cột"
+
+#: nautilus_my_computer/common.py
+#, python-brace-format
+msgid "{n} item"
+msgid_plural "{n} items"
+msgstr[0] "{n} phần tử"
+
+#: nautilus_my_computer/common.py
+msgid "Today"
+msgstr "Hôm nay"
+
+#: nautilus_my_computer/common.py
+msgid "Yesterday"
+msgstr "Hôm qua"
+
+#: nautilus_my_computer/common.py
+msgid "Tomorrow"
+msgstr "Ngày mai"
+
+#: nautilus_my_computer/common.py
+#, python-brace-format
+msgid "{n} day ago"
+msgid_plural "{n} days ago"
+msgstr[0] "{n} ngày trước"
+
+#: nautilus_my_computer/common.py
+#, python-brace-format
+msgid "In {n} day"
+msgid_plural "In {n} days"
+msgstr[0] "Trong {n} ngày"
+
+#: nautilus_my_computer/common.py
+msgid "This week"
+msgstr "Tuần này"
+
+#: nautilus_my_computer/common.py
+msgid "Last week"
+msgstr "Tuần trước"
+
+#: nautilus_my_computer/common.py
+msgid "Next week"
+msgstr "Tuần sau"
+
+#: nautilus_my_computer/common.py
+#, python-brace-format
+msgid "{n} week ago"
+msgid_plural "{n} weeks ago"
+msgstr[0] "{n} tuần trước"
+
+#: nautilus_my_computer/common.py
+#, python-brace-format
+msgid "In {n} week"
+msgid_plural "In {n} weeks"
+msgstr[0] "Trong {n} tuần"
+
+#: nautilus_my_computer/common.py
+msgid "This month"
+msgstr "Tháng này"
+
+#: nautilus_my_computer/common.py
+msgid "Last month"
+msgstr "Tháng trước"
+
+#: nautilus_my_computer/common.py
+msgid "Next month"
+msgstr "Tháng sau"
+
+#: nautilus_my_computer/common.py
+#, python-brace-format
+msgid "{n} month ago"
+msgid_plural "{n} months ago"
+msgstr[0] "{n} tháng trước"
+
+#: nautilus_my_computer/common.py
+#, python-brace-format
+msgid "In {n} month"
+msgid_plural "In {n} months"
+msgstr[0] "Trong {n} tháng"
+
+#: nautilus_my_computer/common.py
+msgid "This year"
+msgstr "Năm nay"
+
+#: nautilus_my_computer/common.py
+msgid "Last year"
+msgstr "Năm ngoái"
+
+#: nautilus_my_computer/common.py
+msgid "Next year"
+msgstr "Năm sau"
+
+#: nautilus_my_computer/common.py
+#, python-brace-format
+msgid "{n} year ago"
+msgid_plural "{n} years ago"
+msgstr[0] "{n} năm trước"
+
+#: nautilus_my_computer/common.py
+#, python-brace-format
+msgid "In {n} year"
+msgid_plural "In {n} years"
+msgstr[0] "Trong {n} năm"
+
+#: nautilus_my_computer/components.py
+msgid "Rename"
+msgstr "Đổi tên"
+
+#: nautilus_my_computer/context_menu.py
+msgid "Open in New Tab"
+msgstr "Mở trong Tab mới"
+
+#: nautilus_my_computer/context_menu.py
+msgid "Open in New Window"
+msgstr "Mở trong Cửa sổ mới"
+
+#: nautilus_my_computer/context_menu.py
+msgid "Open With…"
+msgstr "Mở bằng…"
+
+#: nautilus_my_computer/context_menu.py
+msgid "Remove from Bookmarks"
+msgstr "Loại bỏ khỏi Bookmark"
+
+#: nautilus_my_computer/context_menu.py
+msgid "Add to Bookmarks"
+msgstr "Thêm vào Bookmark"
+
+#: nautilus_my_computer/context_menu.py
+#: nautilus_my_computer/preferred_folders.py
+msgid "Unpin from My Computer"
+msgstr "Bỏ ghim khỏi My Computer"
+
+#: nautilus_my_computer/context_menu.py
+#: nautilus_my_computer/preferred_folders.py
+msgid "Pin to My Computer"
+msgstr "Ghim vào My Computer"
+
+#: nautilus_my_computer/context_menu.py
+msgid "New Folder…"
+msgstr "Thư mục mới…"
+
+#: nautilus_my_computer/context_menu.py
+msgid "New Document"
+msgstr "Tài liệu mới"
+
+#: nautilus_my_computer/context_menu.py
+msgid "Rename…"
+msgstr "Đổi tên…"
+
+#: nautilus_my_computer/context_menu.py
+msgid "Compress…"
+msgstr "Nén…"
+
+#: nautilus_my_computer/context_menu.py
+msgid "Move to Trash"
+msgstr "Chuyển vào Thùng rác"
+
+#: nautilus_my_computer/main.py
+msgid "My Computer Settings"
+msgstr "Cài đặt My Computer"
+
+#: nautilus_my_computer/main.py
+msgid "Open My Computer"
+msgstr "Mở My Computer"
+
+#: nautilus_my_computer/main.py
+msgid "Recommended Apps"
+msgstr "Ứng dụng đề xuất"
+
+#: nautilus_my_computer/main.py
+msgid "Other Apps"
+msgstr "Ứng dụng khác"
+
+#: nautilus_my_computer/main.py
+msgid "General"
+msgstr ""
+
+#: nautilus_my_computer/main.py
+msgid "Computer view"
+msgstr ""
+
+#: nautilus_my_computer/main.py
+msgid "Start on the Computer view"
+msgstr ""
+
+#: nautilus_my_computer/main.py
+msgid "Launch directly to the Computer view instead of Home"
+msgstr ""
+
+#: nautilus_my_computer/main.py
+msgid "Panel visibility"
+msgstr ""
+
+#: nautilus_my_computer/main.py
+msgid ""
+"Choose how each group appears. Visible: shows the group as a normal "
+"separated section. Merged: folds the group into the On this Computer group. "
+"Hidden: hides the group entirely."
+msgstr ""
+
+#: nautilus_my_computer/main.py
+msgid "Visible"
+msgstr ""
+
+#: nautilus_my_computer/main.py
+msgid "Merged"
+msgstr ""
+
+#: nautilus_my_computer/main.py
+msgid "Hidden"
+msgstr ""
+
+#: nautilus_my_computer/main.py nautilus_my_computer/my_computer_view.py
+msgid "Preferred Folders"
+msgstr ""
+
+#: nautilus_my_computer/main.py
+msgid "Show system partitions"
+msgstr "Xem phân vùng hệ thống"
+
+#: nautilus_my_computer/main.py
+#, fuzzy
+msgid "Include boot and EFI partitions in the System group"
+msgstr "Bao gồm phân vùng boot và EFI trong nhóm Hệ thống"
+
+#: nautilus_my_computer/main.py
+msgid "Hidden drives"
+msgstr "Ổ đĩa ẩn"
+
+#: nautilus_my_computer/main.py
+msgid "Drives you manually hide from the Computer view will appear here."
+msgstr "Ổ đĩa bạn đã ẩn sẽ xuất hiện ở đây."
+
+#: nautilus_my_computer/main.py
+msgid "Sidebar visibility"
+msgstr ""
+
+#: nautilus_my_computer/main.py
+msgid "Choose which locations appear on the sidebar."
+msgstr ""
+
+#: nautilus_my_computer/main.py
+msgid "Bar Color"
+msgstr ""
+
+#: nautilus_my_computer/main.py
+msgid "Select or customize the bar color."
+msgstr ""
+
+#: nautilus_my_computer/main.py
+msgid "Color mode"
+msgstr ""
+
+#: nautilus_my_computer/main.py
+msgid "System accent"
+msgstr ""
+
+#: nautilus_my_computer/main.py
+msgid "Custom color"
+msgstr ""
+
+#: nautilus_my_computer/main.py
+msgid "Custom gradient"
+msgstr ""
+
+#: nautilus_my_computer/main.py
+msgid "Color"
+msgstr "Màu sắc"
+
+#: nautilus_my_computer/main.py
+msgid "Start color"
+msgstr ""
+
+#: nautilus_my_computer/main.py
+msgid "End color"
+msgstr ""
+
+#: nautilus_my_computer/main.py
+msgid "Extension"
+msgstr "Tiện ích"
+
+#: nautilus_my_computer/main.py
+msgid "Version"
+msgstr "Phiên bản"
+
+#: nautilus_my_computer/main.py
+msgid "Author"
+msgstr "Tác giả"
+
+#: nautilus_my_computer/main.py
+msgid "Source code"
+msgstr "Mã nguồn"
+
+#: nautilus_my_computer/main.py
+#, fuzzy
+msgid "GitHub"
+msgstr "GitHub"
+
+#: nautilus_my_computer/my_computer_view.py
+msgid "Mount"
+msgstr "Gắn kết"
+
+#: nautilus_my_computer/my_computer_view.py
+msgid "Hide"
+msgstr "Ẩn"
+
+#: nautilus_my_computer/my_computer_view.py
+msgid "System"
+msgstr "Hệ thống"
+
+#: nautilus_my_computer/my_computer_view.py
+msgid "On this Computer"
+msgstr "Trên máy tính này"
+
+#: nautilus_my_computer/my_computer_view.py
+msgid "Removable"
+msgstr "Ổ cứng di động"
+
+#: nautilus_my_computer/my_computer_view.py
+msgid "Disc"
+msgstr "Đĩa"
+
+#: nautilus_my_computer/widgets.py
+msgid "Not mounted"
+msgstr "Chưa gắn kết"
+
+#: nautilus_my_computer/widgets.py
+#, python-brace-format
+msgid "{free} free of {total}"
+msgstr "{free} còn lại trong tổng số {total}"
+
+#: nautilus_my_computer/widgets.py
+msgid "Program"
+msgstr "Chương trình"
+
+#: nautilus_my_computer/widgets.py
+msgid "Audio"
+msgstr "Âm thanh"
+
+#: nautilus_my_computer/widgets.py
+msgid "Font"
+msgstr "Font"
+
+#: nautilus_my_computer/widgets.py
+msgid "Image"
+msgstr "Hình ảnh"
+
+#: nautilus_my_computer/widgets.py
+msgid "Archive"
+msgstr "Lưu trữ"
+
+#: nautilus_my_computer/widgets.py
+#, fuzzy
+msgid "Markup"
+msgstr "Markup"
+
+#: nautilus_my_computer/widgets.py
+msgid "Text"
+msgstr "Văn bản"
+
+#: nautilus_my_computer/widgets.py
+msgid "Video"
+msgstr "Video"
+
+#: nautilus_my_computer/widgets.py
+msgid "Contacts"
+msgstr "Liên hệ"
+
+#: nautilus_my_computer/widgets.py
+msgid "Calendar"
+msgstr "Lịch"
+
+#: nautilus_my_computer/widgets.py
+msgid "Document"
+msgstr "Tài liệu"
+
+#: nautilus_my_computer/widgets.py
+#, fuzzy
+msgid "Presentation"
+msgstr "Presentation"
+
+#: nautilus_my_computer/widgets.py
+#, fuzzy
+msgid "Spreadsheet"
+msgstr "Spreadsheet"
+
+#: nautilus_my_computer/widgets.py
+#, python-brace-format
+msgid "{n} document"
+msgid_plural "{n} documents"
+msgstr[0] "{n} tài liệu"
+
+#: nautilus_my_computer/widgets.py
+#, python-brace-format
+msgid "{n} folder"
+msgid_plural "{n} folders"
+msgstr[0] "{n} thư mục"
+
+#: nautilus_my_computer/widgets.py
+#, python-brace-format
+msgid "{first} and {second}"
+msgstr "{first} và {second}"
+
+#: nautilus_my_computer/widgets.py
+#, fuzzy
+msgid "Dimensions"
+msgstr "Dimensions"

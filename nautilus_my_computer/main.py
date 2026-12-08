@@ -465,9 +465,46 @@ def _apply_native_place_visibility(
         boundary_separator.set_visible(not any_place_visible)
 
 
+# Every key the code reads. GLib aborts the whole process (uncatchable) when a missing key is
+# read, so a stale schema shadowing the current one (#232) must be rejected up front.
+_REQUIRED_KEYS = (
+    "start-on-disks",
+    "default-view",
+    "column-view-sort-by",
+    "column-view-sort-reversed",
+    "show-system-partitions",
+    "visibility-system",
+    "visibility-removable",
+    "visibility-disc",
+    "visibility-network",
+    "sidebar-show-home",
+    "sidebar-show-recent",
+    "sidebar-show-starred",
+    "sidebar-show-network",
+    "sidebar-show-trash",
+    "color-mode",
+    "custom-color",
+    "custom-gradient-color-1",
+    "custom-gradient-color-2",
+    "computer-icon",
+    "hidden-drives",
+    "custom-bookmark-icons",
+    "visibility-preferred-folders",
+    "preferred-folders",
+)
+
+
 def _get_gsettings() -> Gio.Settings | None:
+    source = Gio.SettingsSchemaSource.get_default()
+    schema = source.lookup(SCHEMA_ID, True) if source else None
+    if schema is None:
+        return None
+    missing = [k for k in _REQUIRED_KEYS if not schema.has_key(k)]
+    if missing:
+        _log(f"stale GSettings schema, missing keys {missing}; settings disabled")
+        return None
     try:
-        return Gio.Settings.new(SCHEMA_ID)
+        return Gio.Settings.new_full(schema, None, None)
     except Exception:
         return None
 
@@ -576,6 +613,10 @@ _WINDOW_SHORTCUTS: dict[tuple[int, int], str] = {
     (0, Gdk.KEY_space): "_preview_column_selection",
     (0, Gdk.KEY_F2): "_rename_column_focused_folder",
     (0, Gdk.KEY_Delete): "_trash_column_focused_folder",
+    (
+        int(Gdk.ModifierType.SHIFT_MASK),
+        Gdk.KEY_Delete,
+    ): "_delete_column_focused_folder_permanently",
 }
 
 # Unmodified keys that must reach the toolbar's own MANAGED GtkShortcutController
@@ -1211,6 +1252,14 @@ class MyComputerExtension(GObject.GObject, Nautilus.MenuProvider):
         if isinstance(win.get_focus(), Gtk.Editable):
             return False
         return column_view.trash_focused_folder(self, win)
+
+    def _delete_column_focused_folder_permanently(self, win: Gtk.Window) -> bool:
+        """Shift+Delete: permanently delete the selected local Miller item."""
+        if not self._active_slot_showing_column(win):
+            return False
+        if isinstance(win.get_focus(), Gtk.Editable):
+            return False
+        return column_view.delete_focused_folder_permanently(self, win)
 
     def _cut_column_focused_folder(self, win: Gtk.Window) -> bool:
         """Ctrl+X: put the selected Miller folder on the clipboard as a cut."""

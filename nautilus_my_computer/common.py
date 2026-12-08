@@ -8,6 +8,7 @@ lookup, icon pinning) used by every native-UI injection target.
 
 import gettext
 import os
+import re
 from xml.etree import ElementTree
 
 import gi
@@ -65,6 +66,14 @@ def _native(text: str) -> str:
         if val != text:
             return val
     return text
+
+
+def _native_label(text: str) -> str:
+    """_native() for a GTK label msgid carrying a mnemonic ("_Paste Into Folder"):
+    the translation is returned without its mnemonic, whether written as an
+    inline underscore or as a trailing "(_P)" marker."""
+    label = re.sub(r"\s*\(_.\)", "", _native(text))
+    return label.replace("__", "\0").replace("_", "").replace("\0", "_")
 
 
 def N_(text: str) -> str:

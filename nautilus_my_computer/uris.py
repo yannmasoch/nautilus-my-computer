@@ -55,3 +55,16 @@ def admin_uri_if_needed(uri: str, can_read: bool, can_execute: bool) -> str:
     if not uri.startswith("file://") or (can_read and can_execute):
         return uri
     return "admin://" + uri[len("file://") :]
+
+
+def parse_copied_files(data: bytes) -> tuple[bool, list[str]]:
+    """Decode an ``x-special/gnome-copied-files`` payload into (cut, uris).
+
+    The format is one action line ("copy" or "cut") followed by one URI per
+    line, with LF or CRLF endings. Anything that does not start with a known
+    action yields ([]) so a foreign or truncated payload is never pasted."""
+    lines = data.decode("utf-8", errors="replace").replace("\r\n", "\n").split("\n")
+    action = lines[0].strip() if lines else ""
+    if action not in ("copy", "cut"):
+        return False, []
+    return action == "cut", [line.strip() for line in lines[1:] if line.strip()]

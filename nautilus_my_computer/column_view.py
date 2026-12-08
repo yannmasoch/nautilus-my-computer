@@ -24,6 +24,7 @@ from nautilus_my_computer.common import (
     _icon_name_renders,
     _log,
     _native,
+    _native_label,
 )
 from nautilus_my_computer.context_menu import (
     ContextMenu,
@@ -51,6 +52,7 @@ VIEW_COLUMN = "column"
 # internal sorter vocabulary. Keeping the public GSettings/action boundary in
 # Nautilus terms lets the copied View Options menu retain its original targets;
 # conversion happens once, immediately before a MyComputerColumn consumes it.
+_NAUTILUS_CLIPBOARD_MIME = "x-special/gnome-copied-files"
 _COLUMN_SORT_TOKENS = frozenset(("name", "date_modified", "size", "type"))
 _COLUMN_SORT_TO_CANONICAL = {"date_modified": "mtime"}
 _COLUMN_SORT_ACTION_GROUP = "mc-column"
@@ -425,7 +427,6 @@ class _ColumnViewHost:
         self._clipboard_is_cut = False
         self._clipboard = win.get_clipboard()
         self._clipboard.connect("changed", self._on_clipboard_changed)
-        self._operation_monitors: list[Gio.FileMonitor] = []
         self._native_cut_observer = NativeCutStateObserver(
             self._native_bridge.model, self._apply_native_cut_uris
         )
@@ -575,6 +576,8 @@ class _ColumnViewHost:
         # one -- reset() re-roots to a genuinely different location.
         self._cancel_row_commit()
 
+        for old_column in self.columns:
+            old_column.destroy_enumeration()
         self._root_uri = root_uri
         self._sort = get_column_view_sort(self._ext)
         self.columns = self._build_columns()
@@ -1139,6 +1142,10 @@ class _ColumnViewHost:
         if not column.is_item_selected(row.item):
             column.select_only_item(row.item)
         targets = column.selected_uris()
+        # Native paste-into: only for exactly one selected folder. Otherwise
+        # the menu pastes into the folder this column shows.
+        paste_into_row = len(targets) == 1 and row.is_dir
+        paste_uri = uri if paste_into_row else column.folder_uri
         content_type = row.content_type or "application/octet-stream"
         default_app = Gio.AppInfo.get_default_for_type(content_type, False)
         open_with_template = _native("Open With %s")
@@ -1180,9 +1187,10 @@ class _ColumnViewHost:
             clipboard_actions_section(
                 cut_action=lambda: self._copy_to_clipboard(targets, cut=True),
                 copy_action=lambda: self._copy_to_clipboard(targets, cut=False),
-                paste_action=(lambda: self._paste_into_folder(uri))
+                paste_action=(lambda: self._paste_into_folder(paste_uri))
                 if self._clipboard_has_pasteable_files()
                 else None,
+                paste_label=_native_label("_Paste Into Folder") if paste_into_row else None,
                 move_to_action=lambda: self._show_destination_picker(targets, move=True),
                 copy_to_action=lambda: self._show_destination_picker(targets, move=False),
             ),
@@ -1261,15 +1269,14 @@ class _ColumnViewHost:
 
     def _move_to_trash(self, source_column: Gtk.Widget, uris: list[str]) -> None:
         """Run Nautilus's own trash operation, including its undo manager."""
-        parents = []
-        for uri in uris:
-            parent = Gio.File.new_for_uri(uri).get_parent()
-            if parent is not None:
-                parents.append(parent.get_uri())
-        if parents:
-            self._watch_operation_directories(parents)
         self._call_nautilus_file_operation(
             "TrashURIs", GLib.Variant("(asa{sv})", (uris, {})), uris[0]
+        )
+
+    def _delete_permanently(self, uris: list[str]) -> None:
+        """Run Nautilus's own delete operation, which asks for confirmation itself."""
+        self._call_nautilus_file_operation(
+            "DeleteURIs", GLib.Variant("(asa{sv})", (uris, {})), uris[0]
         )
 
     def _call_nautilus_file_operation(
@@ -1327,7 +1334,7 @@ class _ColumnViewHost:
         file_provider = Gdk.ContentProvider.new_for_value(value)
         nautilus_data = "\n".join(["cut" if cut else "copy", *uris]).encode()
         nautilus_provider = Gdk.ContentProvider.new_for_bytes(
-            "x-special/gnome-copied-files", GLib.Bytes.new(nautilus_data)
+            _NAUTILUS_CLIPBOARD_MIME, GLib.Bytes.new(nautilus_data)
         )
         provider = Gdk.ContentProvider.new_union([file_provider, nautilus_provider])
         self._clipboard.set_content(provider)
@@ -1357,7 +1364,9 @@ class _ColumnViewHost:
         only after the user chooses Paste.
         """
         formats = self._clipboard.get_formats()
-        return formats.contain_gtype(Gdk.FileList.__gtype__)
+        return formats.contain_gtype(Gdk.FileList.__gtype__) or formats.contain_mime_type(
+            _NAUTILUS_CLIPBOARD_MIME
+        )
 
     def _set_miller_clipboard_state(self, uris: list[str], *, cut: bool) -> None:
         """Synchronize paste availability and visible cut rows with GTK clipboard state."""
@@ -1375,11 +1384,14 @@ class _ColumnViewHost:
             self._native_cut_observer.stop()
 
     def _apply_native_cut_uris(self, uris: set[str]) -> None:
+        # An empty native view does not mean the clipboard was cleared.
+        if not uris:
+            return
         self._set_miller_clipboard_state(sorted(uris), cut=bool(uris))
 
     def _set_cut_rows(self) -> None:
         """Apply persistent cut state to rows represented by our clipboard."""
-        cut_uris = set(self._clipboard_uris)
+        cut_uris = set(self._clipboard_uris) if self._clipboard_is_cut else set()
         for column in self.columns:
             column.apply_cut_uris(cut_uris)
 
@@ -1395,15 +1407,29 @@ class _ColumnViewHost:
         components.set_row_active(row.row_node(), False)
 
     def _paste_into_folder(self, destination_uri: str) -> None:
-        """Paste known Miller sources, or read an external file list on demand."""
+        """Paste our own sources, else read the clipboard on this explicit request.
+
+        The cut bit comes from the clipboard itself (x-special/gnome-copied-files),
+        so a Cut made in List/Grid, another window or after a restart still moves.
+        A plain file list from another app has no such bit and is a Copy."""
         if self._clipboard_uris:
             self._paste_uris_into_folder(
                 self._clipboard_uris, destination_uri, cut=self._clipboard_is_cut
             )
             return
-        if not self._clipboard_has_pasteable_files():
-            return
+        formats = self._clipboard.get_formats()
+        if formats.contain_mime_type(_NAUTILUS_CLIPBOARD_MIME):
+            self._clipboard.read_async(
+                [_NAUTILUS_CLIPBOARD_MIME],
+                GLib.PRIORITY_DEFAULT,
+                None,
+                self._on_nautilus_clipboard_stream,
+                destination_uri,
+            )
+        elif formats.contain_gtype(Gdk.FileList.__gtype__):
+            self._read_file_list_for_paste(destination_uri)
 
+    def _read_file_list_for_paste(self, destination_uri: str) -> None:
         self._clipboard.read_value_async(
             Gdk.FileList.__gtype__,
             GLib.PRIORITY_DEFAULT,
@@ -1412,44 +1438,66 @@ class _ColumnViewHost:
             destination_uri,
         )
 
+    def _on_nautilus_clipboard_stream(
+        self, clipboard: Gdk.Clipboard, result: Gio.AsyncResult, destination_uri: str
+    ) -> None:
+        """Read the Nautilus clipboard stream to the end, then paste."""
+        try:
+            stream, _mime = clipboard.read_finish(result)
+        except GLib.Error as error:
+            _log(f"Could not open Nautilus clipboard stream: {error.message}")
+            self._read_file_list_for_paste(destination_uri)
+            return
+        chunks: list[bytes] = []
+
+        def on_chunk(source: Gio.InputStream, chunk_result: Gio.AsyncResult) -> None:
+            try:
+                chunk = source.read_bytes_finish(chunk_result).get_data()
+            except GLib.Error as error:
+                _log(f"Could not read Nautilus clipboard data: {error.message}")
+                source.close_async(GLib.PRIORITY_DEFAULT, None, None, None)
+                return
+            if chunk:
+                chunks.append(bytes(chunk))
+                source.read_bytes_async(65536, GLib.PRIORITY_DEFAULT, None, on_chunk)
+                return
+            source.close_async(GLib.PRIORITY_DEFAULT, None, None, None)
+            cut, uris = uri_utils.parse_copied_files(b"".join(chunks))
+            if uris:
+                self._paste_uris_into_folder(uris, destination_uri, cut=cut)
+            else:
+                self._read_file_list_for_paste(destination_uri)
+
+        stream.read_bytes_async(65536, GLib.PRIORITY_DEFAULT, None, on_chunk)
+
     def _on_external_file_list_read(
         self, clipboard: Gdk.Clipboard, result: Gio.AsyncResult, destination_uri: str
     ) -> None:
-        """Paste a Nautilus Copy file list after an explicit user request."""
+        """Paste a plain file list (no cut bit, so a Copy) after an explicit Paste."""
         try:
-            value = clipboard.read_value_finish(result)
-            file_list = value.get_boxed()
+            file_list = clipboard.read_value_finish(result)
             uris = [file.get_uri() for file in file_list.get_files()]
         except (GLib.Error, AttributeError, TypeError) as error:
             _log(f"Could not read clipboard files for paste: {error}")
             return
         if uris:
-            # Nautilus's private cut bit is mirrored through
-            # NativeCutStateObserver when its source is in this window. A
-            # plain external Gdk.FileList is a Copy, matching GTK semantics.
-            self._paste_uris_into_folder(uris, destination_uri, cut=self._clipboard_is_cut)
+            self._paste_uris_into_folder(uris, destination_uri, cut=False)
 
     def _paste_uris_into_folder(
         self, source_uris: list[str], destination_uri: str, *, cut: bool
     ) -> None:
-        """Submit a paste; Nautilus accepting it releases the clipboard."""
+        """Submit a paste. Only a cut releases the clipboard; a copy can paste again."""
         self._dispatch_copy_move(
             source_uris,
             destination_uri,
             move=cut,
-            on_started=self._clear_clipboard_after_paste,
+            on_started=self._clear_clipboard_after_paste if cut else None,
         )
 
     def _dispatch_copy_move(
         self, source_uris: list[str], destination_uri: str, *, move: bool, on_started=None
     ) -> None:
         """Submit a resolved Copy/Move operation and refresh affected columns."""
-        source_parents = []
-        for source_uri in source_uris:
-            parent = Gio.File.new_for_uri(source_uri).get_parent()
-            if parent is not None:
-                source_parents.append(parent.get_uri())
-        self._watch_operation_directories([*source_parents, destination_uri])
         method = "MoveURIs" if move else "CopyURIs"
         parameters = GLib.Variant("(assa{sv})", (source_uris, destination_uri, {}))
         self._call_nautilus_file_operation(
@@ -1459,44 +1507,6 @@ class _ColumnViewHost:
     def _clear_clipboard_after_paste(self) -> None:
         """Drop copied-file ownership once Nautilus has accepted a paste."""
         self._clipboard.set_content(None)
-
-    def _watch_operation_directories(self, directory_uris: list[str]) -> None:
-        """Reload open source/destination columns after a native operation changes them."""
-        monitors = []
-        watched = {uri for uri in directory_uris}
-        watched_files = [Gio.File.new_for_uri(uri) for uri in watched]
-        refresh_id = 0
-
-        def finish_refresh() -> bool:
-            nonlocal refresh_id
-            refresh_id = 0
-            for column in self.columns:
-                column_file = Gio.File.new_for_uri(column.folder_uri)
-                if any(column_file.equal(watched_file) for watched_file in watched_files):
-                    column.reload()
-            for monitor in monitors:
-                monitor.cancel()
-                if monitor in self._operation_monitors:
-                    self._operation_monitors.remove(monitor)
-            return GLib.SOURCE_REMOVE
-
-        def on_changed(*_args) -> None:
-            nonlocal refresh_id
-            if refresh_id:
-                GLib.source_remove(refresh_id)
-            refresh_id = GLib.timeout_add(150, finish_refresh)
-
-        for directory_uri in watched:
-            try:
-                monitor = Gio.File.new_for_uri(directory_uri).monitor_directory(
-                    Gio.FileMonitorFlags.NONE, None
-                )
-            except GLib.Error as error:
-                _log(f"Could not monitor operation directory {directory_uri!r}: {error.message}")
-                continue
-            monitor.connect("changed", on_changed)
-            monitors.append(monitor)
-            self._operation_monitors.append(monitor)
 
     def _show_destination_picker(self, uris: list[str], *, move: bool) -> None:
         """Choose a destination folder in Nautilus's modal native file dialog."""
@@ -1542,6 +1552,15 @@ class _ColumnViewHost:
         self._move_to_trash(column, uris)
         return True
 
+    def delete_focused_folder_permanently(self) -> bool:
+        """Permanently delete the focused local Miller item (the Shift+Delete target)."""
+        column = self._focused_column()
+        uris = column.selected_uris() if column is not None else []
+        if not uris or not all(uri.startswith("file://") for uri in uris):
+            return False
+        self._delete_permanently(uris)
+        return True
+
     def copy_focused_folder_to_clipboard(self, *, cut: bool) -> bool:
         """Copy or cut the focused Miller item (the Ctrl+X/Ctrl+C targets)."""
         column = self._focused_column()
@@ -1561,12 +1580,19 @@ class _ColumnViewHost:
         return True
 
     def paste_into_focused_folder(self) -> bool:
-        """Paste into the focused Miller folder (the Ctrl+V target)."""
+        """Paste into the last folder of the chain (the Ctrl+V target).
+
+        Selecting a folder opens it as the last column, so that is the selected
+        folder; with a file selected it is the folder holding that file."""
         column = self._focused_column()
-        item = column.selected_item() if column is not None else None
-        if item is None or not item.is_dir or not self._clipboard_has_pasteable_files():
+        if column is None or not self.columns or not self._clipboard_has_pasteable_files():
             return False
-        self._paste_into_folder(item.uri)
+        item = column.selected_item() if column.selection_count() == 1 else None
+        if item is not None and item.is_dir and column is self.columns[-1]:
+            destination_uri = item.uri
+        else:
+            destination_uri = self.columns[-1].folder_uri
+        self._paste_into_folder(destination_uri)
         return True
 
     def rename_focused_folder(self) -> bool:
@@ -2964,6 +2990,10 @@ def preview_focused_selection(ext, win: Gtk.Window) -> bool:
     """Dispatch the window-level Space shortcut to the active slot's Miller host."""
     host = _host_for_window(ext, win)
     return host.preview_selection() if host is not None else False
+def delete_focused_folder_permanently(ext, win: Gtk.Window) -> bool:
+    """Dispatch the window-level Shift+Delete shortcut to the active slot's Miller host."""
+    host = _host_for_window(ext, win)
+    return host.delete_focused_folder_permanently() if host is not None else False
 
 
 def trash_focused_folder(ext, win: Gtk.Window) -> bool:
