@@ -1269,13 +1269,6 @@ class _ColumnViewHost:
 
     def _move_to_trash(self, source_column: Gtk.Widget, uris: list[str]) -> None:
         """Run Nautilus's own trash operation, including its undo manager."""
-        parents = []
-        for uri in uris:
-            parent = Gio.File.new_for_uri(uri).get_parent()
-            if parent is not None:
-                parents.append(parent.get_uri())
-        if parents:
-            self._watch_operation_directories(parents)
         self._call_nautilus_file_operation(
             "TrashURIs", GLib.Variant("(asa{sv})", (uris, {})), uris[0]
         )
