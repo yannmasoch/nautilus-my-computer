@@ -465,9 +465,46 @@ def _apply_native_place_visibility(
         boundary_separator.set_visible(not any_place_visible)
 
 
+# Every key the code reads. GLib aborts the whole process (uncatchable) when a missing key is
+# read, so a stale schema shadowing the current one (#232) must be rejected up front.
+_REQUIRED_KEYS = (
+    "start-on-disks",
+    "default-view",
+    "column-view-sort-by",
+    "column-view-sort-reversed",
+    "show-system-partitions",
+    "visibility-system",
+    "visibility-removable",
+    "visibility-disc",
+    "visibility-network",
+    "sidebar-show-home",
+    "sidebar-show-recent",
+    "sidebar-show-starred",
+    "sidebar-show-network",
+    "sidebar-show-trash",
+    "color-mode",
+    "custom-color",
+    "custom-gradient-color-1",
+    "custom-gradient-color-2",
+    "computer-icon",
+    "hidden-drives",
+    "custom-bookmark-icons",
+    "visibility-preferred-folders",
+    "preferred-folders",
+)
+
+
 def _get_gsettings() -> Gio.Settings | None:
+    source = Gio.SettingsSchemaSource.get_default()
+    schema = source.lookup(SCHEMA_ID, True) if source else None
+    if schema is None:
+        return None
+    missing = [k for k in _REQUIRED_KEYS if not schema.has_key(k)]
+    if missing:
+        _log(f"stale GSettings schema, missing keys {missing}; settings disabled")
+        return None
     try:
-        return Gio.Settings.new(SCHEMA_ID)
+        return Gio.Settings.new_full(schema, None, None)
     except Exception:
         return None
 
