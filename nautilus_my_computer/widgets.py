@@ -13,6 +13,7 @@ import dataclasses
 import math
 import os
 import threading
+import weakref
 
 import gi
 
@@ -174,7 +175,7 @@ except (ValueError, ImportError):
     Gst = None
     GstPbutils = None
 
-from nautilus_my_computer import selection
+from nautilus_my_computer import column_state, selection
 from nautilus_my_computer import uris as uri_utils
 from nautilus_my_computer.common import (
     _CARD_WIDTH,
@@ -1916,6 +1917,22 @@ class ColumnSelection:
         return positions[0]
 
 
+def _row_key(item: "_ColumnRowItem") -> tuple:
+    """Everything a column row renders from, so a live refresh rebinds only
+    the rows whose key changed."""
+    return (
+        item.uri,
+        item.display_name,
+        item.is_dir,
+        item.mtime,
+        item.content_type,
+        item.is_hidden,
+        item.can_read,
+        item.can_execute,
+        item.icon.to_string() if item.icon is not None else None,
+    )
+
+
 class MyComputerColumn(Gtk.ScrolledWindow):
     """One fixed-width Miller column: lists the contents of a single folder.
 
@@ -1941,6 +1958,13 @@ class MyComputerColumn(Gtk.ScrolledWindow):
     ) -> None:
         super().__init__()
         self._ext = ext
+        # Live folder watch (#247): one monitor per column, re-armed whenever
+        # folder_uri changes, refreshing the rows in place (see refresh()).
+        self._folder_uri = ""
+        self._monitor: Gio.FileMonitor | None = None
+        self._refresh_source = 0
+        self._refresh_dirty = False
+        self._inplace_gen: int | None = None
         self.folder_uri = folder_uri
         # on_drag_start(column) makes this the active column before a drag
         # reads its selection, so a drag never uses another column's.
@@ -2376,6 +2400,81 @@ class MyComputerColumn(Gtk.ScrolledWindow):
         self.reload()
         self._selection_state.rebase(old_root, new_root)
 
+    @property
+    def folder_uri(self) -> str:
+        return self._folder_uri
+
+    @folder_uri.setter
+    def folder_uri(self, uri: str) -> None:
+        if uri == self._folder_uri:
+            return
+        self._folder_uri = uri
+        self._arm_monitor()
+
+    def _arm_monitor(self) -> None:
+        if self._monitor is not None:
+            self._monitor.cancel()
+            self._monitor = None
+        try:
+            monitor = Gio.File.new_for_uri(self._folder_uri).monitor_directory(
+                Gio.FileMonitorFlags.WATCH_MOVES, None
+            )
+        except GLib.Error as error:
+            # Backends without monitoring simply never update live.
+            _log(f"Could not monitor column folder {self._folder_uri!r}: {error.message}")
+            return
+        me = weakref.ref(self)
+
+        def on_changed(_monitor, _file, _other, event) -> None:
+            column = me()
+            if column is not None:
+                column._on_folder_event(event)
+
+        monitor.connect("changed", on_changed)
+        self._monitor = monitor
+
+    # Plain CHANGED fires continuously while a file is being written;
+    # CHANGES_DONE_HINT announces the end of that write.
+    _LIVE_EVENTS = frozenset(
+        {
+            Gio.FileMonitorEvent.CREATED,
+            Gio.FileMonitorEvent.DELETED,
+            Gio.FileMonitorEvent.MOVED_IN,
+            Gio.FileMonitorEvent.MOVED_OUT,
+            Gio.FileMonitorEvent.RENAMED,
+            Gio.FileMonitorEvent.ATTRIBUTE_CHANGED,
+            Gio.FileMonitorEvent.CHANGES_DONE_HINT,
+        }
+    )
+
+    def _on_folder_event(self, event: Gio.FileMonitorEvent) -> None:
+        if event not in self._LIVE_EVENTS or self._refresh_source:
+            return
+        # Debounce only: the first event arms one refresh and later events
+        # join it, so a long write can never postpone it forever.
+        me = weakref.ref(self)
+
+        def fire() -> bool:
+            column = me()
+            if column is not None:
+                column._refresh_source = 0
+                column.refresh()
+            return GLib.SOURCE_REMOVE
+
+        self._refresh_source = GLib.timeout_add(150, fire)
+
+    def refresh(self) -> None:
+        """Re-list this folder and patch only the rows that changed, keeping
+        the widgets, scroll position and selection of the rest (unlike
+        reload(), which empties the store first)."""
+        if not self._loaded or self._selection_state.reloading:
+            # A listing is already in flight and may predate the change: run
+            # again once it lands (_populate_rows).
+            self._refresh_dirty = True
+            return
+        self._inplace_gen = self._selection_state.begin_reload()
+        self._load(self._inplace_gen)
+
     def reload(self) -> None:
         """Re-enumerate this column's own folder in place (e.g. after the
         hidden-files setting changes), without touching sibling columns or
@@ -2535,6 +2634,7 @@ class MyComputerColumn(Gtk.ScrolledWindow):
             # A newer reload superseded this enumeration (its dir counts may
             # have been cancelled): never splice its stale rows in.
             return
+        in_place = gen == self._inplace_gen
         show_hidden = self._ext._nautilus_prefs.hidden_files()
         entries = []
         for info in infos:
@@ -2614,7 +2714,11 @@ class MyComputerColumn(Gtk.ScrolledWindow):
             for entry in entries
         ]
         self._show_empty_page(not items)
-        if items:
+        if in_place:
+            old_keys = [_row_key(self._store.get_item(i)) for i in range(len(self._store))]
+            pos, removed, added = column_state.splice_diff(old_keys, [_row_key(i) for i in items])
+            self._store.splice(pos, removed, items[pos : pos + added])
+        elif items:
             self._store.splice(0, 0, items)
         self._selection_state.end_reload(gen, [item.uri for item in items])
         self._notify_selection_changed()
@@ -2622,6 +2726,9 @@ class MyComputerColumn(Gtk.ScrolledWindow):
         self._loaded = True
         if callable(self._on_loaded):
             self._on_loaded(self)
+        if self._refresh_dirty:
+            self._refresh_dirty = False
+            self.refresh()
 
     def _index_for_uri(self, uri: str) -> int | None:
         for i in range(self._store.get_n_items()):
@@ -2934,6 +3041,12 @@ class MyComputerColumn(Gtk.ScrolledWindow):
 
     def destroy_enumeration(self) -> None:
         self._cancellable.cancel()
+        if self._monitor is not None:
+            self._monitor.cancel()
+            self._monitor = None
+        if self._refresh_source:
+            GLib.source_remove(self._refresh_source)
+            self._refresh_source = 0
 
 
 def _is_media_content_type(content_type: str) -> bool:

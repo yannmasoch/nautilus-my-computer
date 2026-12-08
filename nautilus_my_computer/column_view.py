@@ -427,7 +427,6 @@ class _ColumnViewHost:
         self._clipboard_is_cut = False
         self._clipboard = win.get_clipboard()
         self._clipboard.connect("changed", self._on_clipboard_changed)
-        self._operation_monitors: list[Gio.FileMonitor] = []
         self._native_cut_observer = NativeCutStateObserver(
             self._native_bridge.model, self._apply_native_cut_uris
         )
@@ -577,6 +576,8 @@ class _ColumnViewHost:
         # one -- reset() re-roots to a genuinely different location.
         self._cancel_row_commit()
 
+        for old_column in self.columns:
+            old_column.destroy_enumeration()
         self._root_uri = root_uri
         self._sort = get_column_view_sort(self._ext)
         self.columns = self._build_columns()
@@ -1498,12 +1499,6 @@ class _ColumnViewHost:
         self, source_uris: list[str], destination_uri: str, *, move: bool, on_started=None
     ) -> None:
         """Submit a resolved Copy/Move operation and refresh affected columns."""
-        source_parents = []
-        for source_uri in source_uris:
-            parent = Gio.File.new_for_uri(source_uri).get_parent()
-            if parent is not None:
-                source_parents.append(parent.get_uri())
-        self._watch_operation_directories([*source_parents, destination_uri])
         method = "MoveURIs" if move else "CopyURIs"
         parameters = GLib.Variant("(assa{sv})", (source_uris, destination_uri, {}))
         self._call_nautilus_file_operation(
@@ -1513,44 +1508,6 @@ class _ColumnViewHost:
     def _clear_clipboard_after_paste(self) -> None:
         """Drop copied-file ownership once Nautilus has accepted a paste."""
         self._clipboard.set_content(None)
-
-    def _watch_operation_directories(self, directory_uris: list[str]) -> None:
-        """Reload open source/destination columns after a native operation changes them."""
-        monitors = []
-        watched = {uri for uri in directory_uris}
-        watched_files = [Gio.File.new_for_uri(uri) for uri in watched]
-        refresh_id = 0
-
-        def finish_refresh() -> bool:
-            nonlocal refresh_id
-            refresh_id = 0
-            for column in self.columns:
-                column_file = Gio.File.new_for_uri(column.folder_uri)
-                if any(column_file.equal(watched_file) for watched_file in watched_files):
-                    column.reload()
-            for monitor in monitors:
-                monitor.cancel()
-                if monitor in self._operation_monitors:
-                    self._operation_monitors.remove(monitor)
-            return GLib.SOURCE_REMOVE
-
-        def on_changed(*_args) -> None:
-            nonlocal refresh_id
-            if refresh_id:
-                GLib.source_remove(refresh_id)
-            refresh_id = GLib.timeout_add(150, finish_refresh)
-
-        for directory_uri in watched:
-            try:
-                monitor = Gio.File.new_for_uri(directory_uri).monitor_directory(
-                    Gio.FileMonitorFlags.NONE, None
-                )
-            except GLib.Error as error:
-                _log(f"Could not monitor operation directory {directory_uri!r}: {error.message}")
-                continue
-            monitor.connect("changed", on_changed)
-            monitors.append(monitor)
-            self._operation_monitors.append(monitor)
 
     def _show_destination_picker(self, uris: list[str], *, move: bool) -> None:
         """Choose a destination folder in Nautilus's modal native file dialog."""
