@@ -218,7 +218,7 @@ class MountInfo:
 
     # Stable identity
     key: str  # "uuid:<uuid>" when UUID is known; otherwise device path or URI
-    uuid: str | None  # filesystem UUID from /dev/disk/by-uuid (None for GVfs/unmounted)
+    uuid: str | None  # filesystem UUID (None for GVfs mounts and volumes without one)
 
     # Device info
     device: str  # /dev/sda1 or GVfs URI
@@ -956,11 +956,17 @@ def _scan_gio_mounts() -> list[MountInfo]:
     return results
 
 
-def _scan_gio_volumes() -> list[MountInfo]:
+def _scan_gio_volumes(taken_keys: frozenset[str] = frozenset()) -> list[MountInfo]:
     """Enumerate Gio volumes that are connected but not yet mounted.
 
     Volumes already mounted are covered by _scan_mounts / _scan_gio_mounts,
-    so we skip them here to avoid duplicates.
+    so we skip them here to avoid duplicates. taken_keys are the keys those
+    scans produced: a volume whose key is already taken is a mount GIO has not
+    caught up with yet, and must not shadow the live entry in _refresh.
+
+    Key: "uuid:<uuid>", else the bare device path (the same fallback
+    _scan_mounts uses, so the card keeps its identity across a mount), else
+    "vol:<name>" when GIO exposes no device either.
     """
     results: list[MountInfo] = []
     try:
@@ -972,8 +978,10 @@ def _scan_gio_volumes() -> list[MountInfo]:
             drive = volume.get_drive()
             is_removable = drive.is_removable() if drive else True
             uuid = volume.get_identifier(Gio.VOLUME_IDENTIFIER_KIND_UUID) or None
-            identifier = volume.get_identifier(Gio.VOLUME_IDENTIFIER_KIND_UNIX_DEVICE) or name
-            key = f"uuid:{uuid}" if uuid else f"vol:{identifier}"
+            unix_device = volume.get_identifier(Gio.VOLUME_IDENTIFIER_KIND_UNIX_DEVICE)
+            key = f"uuid:{uuid}" if uuid else (unix_device or f"vol:{name}")
+            if key in taken_keys:
+                continue
             results.append(
                 MountInfo(
                     key=key,
@@ -1056,6 +1064,47 @@ def _refresh_network_places(on_done=None) -> None:
             GLib.idle_add(on_done)
 
     threading.Thread(target=_worker, daemon=True).start()
+
+
+def _scan_and_refresh(ext, show_sys_parts: bool) -> bool:
+    """Run every scan, merge into _disk_data, then migrate legacy hidden keys."""
+    mounts = _scan_mounts(show_sys_parts) + _scan_gio_mounts()
+    mounts += _scan_gio_volumes(frozenset(m.key for m in mounts))
+    changed = _refresh(mounts)
+    _migrate_legacy_hidden_keys(ext)
+    return changed
+
+
+def _migrate_legacy_hidden_keys(ext) -> None:
+    """Rewrite hidden-drives entries saved as "vol:<name>" to the new stable key.
+
+    Unmounted volumes used to be keyed by name alone, so a drive hidden before
+    that change would reappear. Every unmounted volume whose name matches a
+    legacy entry takes over its hidden state (the old key could not tell
+    same-named volumes apart, so all of them were hidden).
+    """
+    if not ext._gsettings:
+        return
+    hidden = dict(ext._gsettings.get_value("hidden-drives").unpack())
+    migrated = False
+    for m in _disk_data.values():
+        if m.is_mounted or m.is_gio or m.key.startswith("vol:") or m.key in hidden:
+            continue
+        legacy = f"vol:{m.display_name}"
+        if legacy in hidden:
+            hidden[m.key] = hidden[legacy]
+            migrated = True
+    if not migrated:
+        return
+    # Drop a legacy entry only once no volume of that name is left to migrate.
+    for legacy in [k for k in hidden if k.startswith("vol:")]:
+        name = legacy[len("vol:") :]
+        if any(
+            not m.is_mounted and not m.is_gio and m.display_name == name
+            for m in _disk_data.values()
+        ):
+            del hidden[legacy]
+    ext._gsettings.set_value("hidden-drives", GLib.Variant("a{ss}", hidden))
 
 
 def _refresh(mounts: list[MountInfo]) -> bool:
@@ -1372,7 +1421,7 @@ def init_data_watchers(ext) -> None:
     _show_sys_parts = (
         ext._gsettings.get_boolean("show-system-partitions") if ext._gsettings else False
     )
-    _refresh(_scan_mounts(_show_sys_parts) + _scan_gio_mounts() + _scan_gio_volumes())
+    _scan_and_refresh(ext, _show_sys_parts)
 
     # Watch /proc/mounts at the kernel level — POLLPRI fires on any
     # mount/unmount regardless of how it happened (udisks, manual, FUSE…)
@@ -1519,7 +1568,7 @@ def _do_live_refresh(ext) -> bool:
     _show_sys_parts = (
         ext._gsettings.get_boolean("show-system-partitions") if ext._gsettings else False
     )
-    _refresh(_scan_mounts(_show_sys_parts) + _scan_gio_mounts() + _scan_gio_volumes())
+    _scan_and_refresh(ext, _show_sys_parts)
     # Re-discover network places in background; callback will repopulate
     _refresh_network_places(on_done=ext._repopulate_visible)
     ext._repopulate_visible()
