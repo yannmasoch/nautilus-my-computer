@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: nautilus-my-computer\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-01 11:48-0800\n"
-"PO-Revision-Date: 2026-11-06 16:27+0000\n"
+"PO-Revision-Date: 2026-12-14 15:41+0000\n"
 "Last-Translator: Yann Masoch\n"
 "Language-Team: French\n"
 "Language: fr\n"
@@ -277,13 +277,14 @@ msgid "Include boot and EFI partitions in the System group"
 msgstr "Inclure les partitions boot et EFI dans le groupe Système"
 
 #: nautilus_my_computer/main.py
-#, fuzzy
 msgid "Hidden drives"
-msgstr "Masqué"
+msgstr "Lecteurs masqués"
 
 #: nautilus_my_computer/main.py
 msgid "Drives you manually hide from the Computer view will appear here."
 msgstr ""
+"Les lecteurs que vous avez masqués manuellement dans la vue « Ordinateur » "
+"apparaîtront ici."
 
 #: nautilus_my_computer/main.py
 msgid "Sidebar visibility"
@@ -355,7 +356,7 @@ msgstr "Monter"
 
 #: nautilus_my_computer/my_computer_view.py
 msgid "Hide"
-msgstr ""
+msgstr "Masquer"
 
 #: nautilus_my_computer/my_computer_view.py
 msgid "System"
@@ -435,23 +436,23 @@ msgid "Spreadsheet"
 msgstr "Tableur"
 
 #: nautilus_my_computer/widgets.py
-#, fuzzy, python-brace-format
+#, python-brace-format
 msgid "{n} document"
 msgid_plural "{n} documents"
-msgstr[0] "Document"
-msgstr[1] "Document"
+msgstr[0] "{n} document"
+msgstr[1] "{n} documents"
 
 #: nautilus_my_computer/widgets.py
 #, python-brace-format
 msgid "{n} folder"
 msgid_plural "{n} folders"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{n} dossier"
+msgstr[1] "{n} dossiers"
 
 #: nautilus_my_computer/widgets.py
 #, python-brace-format
 msgid "{first} and {second}"
-msgstr ""
+msgstr "{first} et {second}"
 
 #: nautilus_my_computer/widgets.py
 msgid "Dimensions"
