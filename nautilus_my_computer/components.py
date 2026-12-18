@@ -7,6 +7,8 @@ so a dialog can be reused without depending on My Computer or Miller internals.
 
 from __future__ import annotations
 
+import os
+
 import gi
 
 gi.require_version("Gio", "2.0")
@@ -140,4 +142,11 @@ def show_rename_popover(parent: Gtk.Widget, uri: str, on_renamed, *, item_kind: 
     popover.popup()
     GLib.idle_add(keep_anchor_active)
     name_entry.grab_focus()
-    name_entry.select_region(0, -1)
+    # Nautilus preselects just the stem, so typing replaces the name without
+    # destroying the extension.
+    if item_kind == "file":
+        stem, suffix = os.path.splitext(old_name)
+        selection_end = len(stem) if stem and suffix else len(old_name)
+    else:
+        selection_end = len(old_name)
+    name_entry.select_region(0, selection_end)
