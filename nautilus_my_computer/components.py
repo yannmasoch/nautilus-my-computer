@@ -79,6 +79,14 @@ def show_rename_popover(parent: Gtk.Widget, uri: str, on_renamed, *, item_kind: 
     name_entry.set_margin_bottom(12)
     box.append(name_entry)
 
+    error_label = Gtk.Label()
+    error_label.set_xalign(0.0)
+    error_label.set_wrap(True)
+    error_label.add_css_class("error")
+    error_label.set_visible(False)
+    error_label.set_margin_bottom(12)
+    box.append(error_label)
+
     rename = Gtk.Button(label=_("Rename"))
     rename.set_halign(Gtk.Align.END)
     rename.add_css_class("suggested-action")
@@ -91,6 +99,8 @@ def show_rename_popover(parent: Gtk.Widget, uri: str, on_renamed, *, item_kind: 
         return "/" not in new_name and new_name not in (".", "..")
 
     def refresh_validation(*_args) -> None:
+        error_label.set_visible(False)
+        name_entry.remove_css_class("error")
         rename.set_sensitive(name_is_valid())
 
     def on_rename_finished(source, result, _data) -> None:
@@ -98,7 +108,11 @@ def show_rename_popover(parent: Gtk.Widget, uri: str, on_renamed, *, item_kind: 
             new_uri = source.set_display_name_finish(result).get_uri()
         except GLib.Error as error:
             _log(f"{item_kind.capitalize()} rename failed for {uri!r}: {error.message}")
+            error_label.set_label(error.message)
+            error_label.set_visible(True)
+            name_entry.add_css_class("error")
             rename.set_sensitive(True)
+            name_entry.grab_focus()
             return
         popover.popdown()
         on_renamed(uri, new_uri)
