@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: My Computer for Nautilus 0.13.1\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-01 11:48-0800\n"
-"PO-Revision-Date: 2026-08-21 15:51+0000\n"
+"PO-Revision-Date: 2026-12-11 01:51+0000\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: none\n"
 "Language: zh_Hans\n"
@@ -271,13 +271,12 @@ msgid "Include boot and EFI partitions in the System group"
 msgstr "在系统分组中包含 boot 和 EFI 分区"
 
 #: nautilus_my_computer/main.py
-#, fuzzy
 msgid "Hidden drives"
-msgstr "隐藏"
+msgstr "隐藏驱动器"
 
 #: nautilus_my_computer/main.py
 msgid "Drives you manually hide from the Computer view will appear here."
-msgstr ""
+msgstr "从计算机视图隐藏的驱动器会出现在这里。"
 
 #: nautilus_my_computer/main.py
 msgid "Sidebar visibility"
@@ -349,7 +348,7 @@ msgstr "挂载"
 
 #: nautilus_my_computer/my_computer_view.py
 msgid "Hide"
-msgstr ""
+msgstr "隐藏"
 
 #: nautilus_my_computer/my_computer_view.py
 msgid "System"
@@ -438,7 +437,7 @@ msgstr[0] "文档"
 #, python-brace-format
 msgid "{n} folder"
 msgid_plural "{n} folders"
-msgstr[0] ""
+msgstr[0] "文件"
 
 #: nautilus_my_computer/widgets.py
 #, python-brace-format
