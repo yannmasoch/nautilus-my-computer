@@ -4,6 +4,43 @@ All notable changes to this project are documented here.
 
 ---
 
+## v0.13.5
+Column View gets Shift+Delete, live folder refresh, working cut and paste, and gentler trackpad
+scrolling, plus fixes for disk cards and a startup crash, and five new translations.
+
+### Added
+- Column View: Shift+Delete permanently deletes the selected items, after the same confirmation
+  Nautilus shows.
+- The installer now detects immutable systems such as Fedora Silverblue and toolbox
+  containers, and the README has an install note for Silverblue and Bazzite.
+- Japanese, Kazakh, Occitan, Swedish, and Vietnamese translations.
+
+### Changed
+- Column View: cut items now show the native dashed icon border, and the paste item reads
+  "Paste Into Folder".
+- Updated Arabic, Catalan, Chinese (Simplified), Estonian, French, German, Interslavic,
+  Korean, Polish, and Turkish translations.
+
+### Fixed
+- Column View: cut and paste works again, and a cut made elsewhere is moved instead of copied.
+- Column View: columns now refresh on their own when a folder changes from another window,
+  another view, or another app, and Move to Trash keeps working afterwards.
+- Column View: horizontal trackpad scrolling now matches the speed of native GTK scrolling.
+- Two unmounted volumes with the same name now get separate disk cards, and hidden drives keep
+  their setting when a volume is mounted.
+- Nautilus no longer crashes at startup when an old copy of the settings schema is installed.
+  The extension's settings are disabled until the schema is updated.
+
+Thanks to @lucasmantuan for fixing cut and paste in Column View in #203, building on the
+original implementation by @hericlesbitencourt in #162; to @jamosaur for fixing disk cards
+with the same name in #221; to @samesdat for the startup crash report in #232; to @seltzered
+for the Silverblue report and testing in #211; and to @markspercyspencer for the trackpad
+scroll report in #213.
+
+Merry Christmas all 🎄🎅
+
+---
+
 ## v0.13.4
 Disks can now be hidden from the Computer view, folders that need administrator access now ask
 for a password, and several crashes in Column View and the Network view are fixed.

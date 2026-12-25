@@ -1,5 +1,5 @@
 Name:           nautilus-my-computer
-Version:        0.13.4
+Version:        0.13.5
 Release:        0
 Summary:        My Computer for Nautilus, what GNOME Files should have always been
 
@@ -42,6 +42,18 @@ make build
 %{_datadir}/glib-2.0/schemas/io.github.yannmasoch.nautilus-my-computer.gschema.xml
 
 %changelog
+* Fri Dec 25 2026 Yann Masoch <231734284+yannmasoch@users.noreply.github.com> - 0.13.5-0
+- Add Shift+Delete to permanently delete selected items in Column View
+- Detect immutable systems and toolbox containers in the installer
+- Add Japanese, Kazakh, Occitan, Swedish, and Vietnamese translations
+- Show the native dashed icon border on cut items in Column View
+- Label the Column View paste item "Paste Into Folder"
+- Update Arabic, Catalan, Chinese (Simplified), Estonian, French, German, Interslavic, Korean, Polish, and Turkish translations
+- Fix cut and paste in Column View
+- Refresh Column View columns when a folder changes outside Column View
+- Match native GTK trackpad scroll speed in Column View
+- Fix unmounted volumes with the same name collapsing into one disk card
+- Fix a startup crash caused by a stale settings schema
 * Sun Nov 1 2026 Yann Masoch <231734284+yannmasoch@users.noreply.github.com> - 0.13.4-0
 - Prompt for an administrator password when opening protected folders in Computer view and Column View
 - Add a Hide action and hidden drives list for disk cards in the Computer view
