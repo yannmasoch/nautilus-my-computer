@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: nautilus-my-computer\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-01 11:48-0800\n"
-"PO-Revision-Date: 2026-07-30 05:21+0000\n"
+"PO-Revision-Date: 2026-12-25 14:51+0000\n"
 "Last-Translator: Yann Masoch\n"
 "Language-Team: Arabic\n"
 "Language: ar\n"
@@ -15,31 +15,31 @@ msgstr ""
 
 #: nautilus_my_computer/bookmarks.py
 msgid "Change Icon"
-msgstr ""
+msgstr "تغيير الرمز"
 
 #: nautilus_my_computer/bookmarks.py
 msgid "Search icons…"
-msgstr ""
+msgstr "ابحث عن رمز…"
 
 #: nautilus_my_computer/bookmarks.py
 msgid "Reset"
-msgstr ""
+msgstr "اعادة ضبط"
 
 #: nautilus_my_computer/column_view.py
 msgid "Select"
-msgstr ""
+msgstr "اختر"
 
 #: nautilus_my_computer/column_view.py
 msgid "Beta"
-msgstr ""
+msgstr "تجريبي"
 
 #: nautilus_my_computer/column_view.py
 msgid "Early access feature. It may contain bugs or inconsistencies."
-msgstr ""
+msgstr "ميزة متاحة للوصول المبكر، وقد تتضمن أخطاءً برمجية أو أوجه عدم اتساق."
 
 #: nautilus_my_computer/column_view.py
 msgid "Column View"
-msgstr ""
+msgstr "منظور العامود"
 
 #: nautilus_my_computer/common.py
 #, python-brace-format
@@ -190,7 +190,7 @@ msgstr[5] "خلال {n} سنة"
 
 #: nautilus_my_computer/components.py
 msgid "Rename"
-msgstr ""
+msgstr "اعادة تسمية"
 
 #: nautilus_my_computer/context_menu.py
 msgid "Open in New Tab"
@@ -206,11 +206,11 @@ msgstr "افتح باستخدام…"
 
 #: nautilus_my_computer/context_menu.py
 msgid "Remove from Bookmarks"
-msgstr ""
+msgstr "إزالة من الإشارات المرجعية"
 
 #: nautilus_my_computer/context_menu.py
 msgid "Add to Bookmarks"
-msgstr ""
+msgstr "اضف الى الإشارات المرجعية"
 
 #: nautilus_my_computer/context_menu.py
 #: nautilus_my_computer/preferred_folders.py
@@ -224,23 +224,23 @@ msgstr ""
 
 #: nautilus_my_computer/context_menu.py
 msgid "New Folder…"
-msgstr ""
+msgstr "مجلد جديد…"
 
 #: nautilus_my_computer/context_menu.py
 msgid "New Document"
-msgstr ""
+msgstr "مستند جديد"
 
 #: nautilus_my_computer/context_menu.py
 msgid "Rename…"
-msgstr ""
+msgstr "إعادة التسمية…"
 
 #: nautilus_my_computer/context_menu.py
 msgid "Compress…"
-msgstr ""
+msgstr "اضغط…"
 
 #: nautilus_my_computer/context_menu.py
 msgid "Move to Trash"
-msgstr ""
+msgstr "نقل للمهملات"
 
 #: nautilus_my_computer/main.py
 msgid "My Computer Settings"
@@ -252,11 +252,11 @@ msgstr "افتح جهاز الكمبيوتر"
 
 #: nautilus_my_computer/main.py
 msgid "Recommended Apps"
-msgstr ""
+msgstr "البرامج المقترحة"
 
 #: nautilus_my_computer/main.py
 msgid "Other Apps"
-msgstr ""
+msgstr "الرامج الاخرى"
 
 #: nautilus_my_computer/main.py
 msgid "General"
@@ -312,13 +312,12 @@ msgid "Include boot and EFI partitions in the System group"
 msgstr "تضمين أقسام الإقلاع و EFI في مجموعة النظام"
 
 #: nautilus_my_computer/main.py
-#, fuzzy
 msgid "Hidden drives"
-msgstr "مخفي"
+msgstr "محركات الأقراص المخفية"
 
 #: nautilus_my_computer/main.py
 msgid "Drives you manually hide from the Computer view will appear here."
-msgstr ""
+msgstr "الأقراص التي تخفيها يدويا في منظور الكمبيوتر ستظهر هنا."
 
 #: nautilus_my_computer/main.py
 msgid "Sidebar visibility"
@@ -390,7 +389,7 @@ msgstr "ضم"
 
 #: nautilus_my_computer/my_computer_view.py
 msgid "Hide"
-msgstr ""
+msgstr "اخفي"
 
 #: nautilus_my_computer/my_computer_view.py
 msgid "System"
@@ -419,83 +418,84 @@ msgstr "متوفر {free} من {total}"
 
 #: nautilus_my_computer/widgets.py
 msgid "Program"
-msgstr ""
+msgstr "برنامج"
 
 #: nautilus_my_computer/widgets.py
 msgid "Audio"
-msgstr ""
+msgstr "صوت"
 
 #: nautilus_my_computer/widgets.py
 msgid "Font"
-msgstr ""
+msgstr "خط"
 
 #: nautilus_my_computer/widgets.py
 msgid "Image"
-msgstr ""
+msgstr "صورة"
 
 #: nautilus_my_computer/widgets.py
 msgid "Archive"
-msgstr ""
+msgstr "أرشيف"
 
 #: nautilus_my_computer/widgets.py
 msgid "Markup"
-msgstr ""
+msgstr "التعليقات التوضيحية"
 
 #: nautilus_my_computer/widgets.py
 msgid "Text"
-msgstr ""
+msgstr "نص"
 
 #: nautilus_my_computer/widgets.py
 msgid "Video"
-msgstr ""
+msgstr "فيديو"
 
 #: nautilus_my_computer/widgets.py
 msgid "Contacts"
-msgstr ""
+msgstr "جهات الاتصال"
 
 #: nautilus_my_computer/widgets.py
 msgid "Calendar"
-msgstr ""
+msgstr "التقويم"
 
 #: nautilus_my_computer/widgets.py
 msgid "Document"
-msgstr ""
+msgstr "مستند"
 
 #: nautilus_my_computer/widgets.py
 msgid "Presentation"
-msgstr ""
+msgstr "عرض مرئي"
 
 #: nautilus_my_computer/widgets.py
 msgid "Spreadsheet"
-msgstr ""
+msgstr "جدول بيانات"
 
 #: nautilus_my_computer/widgets.py
 #, python-brace-format
 msgid "{n} document"
 msgid_plural "{n} documents"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
-msgstr[3] ""
-msgstr[4] ""
-msgstr[5] ""
+msgstr[0] "لا يوجد مستندات"
+msgstr[1] "مستند"
+msgstr[2] "مستندان"
+msgstr[3] "{n} مستندات"
+msgstr[4] "{n} مستند"
+msgstr[5] "{n} مستند"
 
 #: nautilus_my_computer/widgets.py
 #, python-brace-format
 msgid "{n} folder"
 msgid_plural "{n} folders"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
-msgstr[3] ""
-msgstr[4] ""
-msgstr[5] ""
+msgstr[0] "لا يوجد مجلدات"
+msgstr[1] "مجلد"
+msgstr[2] "مجلدان"
+msgstr[3] "{n} مجلدات"
+msgstr[4] "{n} مجلد"
+msgstr[5] "{n} مجلد"
 
 #: nautilus_my_computer/widgets.py
 #, python-brace-format
 msgid "{first} and {second}"
-msgstr ""
+msgstr "{first} و{second}"
 
 #: nautilus_my_computer/widgets.py
+#, fuzzy
 msgid "Dimensions"
-msgstr ""
+msgstr "أبعاد"

@@ -1,3 +1,19 @@
+nautilus-my-computer (0.13.5-1) UNRELEASED; urgency=medium
+
+  * Add Shift+Delete to permanently delete selected items in Column View
+  * Detect immutable systems and toolbox containers in the installer
+  * Add Japanese, Kazakh, Occitan, Swedish, and Vietnamese translations
+  * Show the native dashed icon border on cut items in Column View
+  * Label the Column View paste item "Paste Into Folder"
+  * Update Arabic, Catalan, Chinese (Simplified), Estonian, French, German, Interslavic, Korean, Polish, and Turkish translations
+  * Fix cut and paste in Column View
+  * Refresh Column View columns when a folder changes outside Column View
+  * Match native GTK trackpad scroll speed in Column View
+  * Fix unmounted volumes with the same name collapsing into one disk card
+  * Fix a startup crash caused by a stale settings schema
+
+ -- Yann Masoch <231734284+yannmasoch@users.noreply.github.com>  Fri, 25 Dec 2026 12:31:07 -0800
+
 nautilus-my-computer (0.13.4-1) UNRELEASED; urgency=medium
 
   * Prompt for an administrator password when opening protected folders in Computer view and Column View

@@ -172,6 +172,7 @@ def clipboard_actions_section(
     cut_action=None,
     copy_action=None,
     paste_action=None,
+    paste_label=None,
     move_to_action=None,
     copy_to_action=None,
 ) -> ContextMenuSection:
@@ -191,7 +192,7 @@ def clipboard_actions_section(
                 enabled=callable(copy_action),
             ),
             ContextMenuItem(
-                _native("Paste"),
+                paste_label or _native("Paste"),
                 action=paste_action,
                 shortcut="<Control>v",
                 enabled=callable(paste_action),

@@ -1,0 +1,450 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the My Computer for Nautilus package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: My Computer for Nautilus 0.13.3\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-01 11:48-0800\n"
+"PO-Revision-Date: 2026-11-09 12:51+0000\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: none\n"
+"Language: ja\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: nautilus_my_computer/bookmarks.py
+msgid "Change Icon"
+msgstr "アイコンを変更"
+
+#: nautilus_my_computer/bookmarks.py
+msgid "Search icons…"
+msgstr "アイコンを検索…"
+
+#: nautilus_my_computer/bookmarks.py
+msgid "Reset"
+msgstr ""
+
+#: nautilus_my_computer/column_view.py
+msgid "Select"
+msgstr ""
+
+#: nautilus_my_computer/column_view.py
+msgid "Beta"
+msgstr "Beta"
+
+#: nautilus_my_computer/column_view.py
+msgid "Early access feature. It may contain bugs or inconsistencies."
+msgstr "早期アクセス機能。 バグや不整合性が含まれる場合があります。"
+
+#: nautilus_my_computer/column_view.py
+msgid "Column View"
+msgstr "カラム表示"
+
+#: nautilus_my_computer/common.py
+#, python-brace-format
+msgid "{n} item"
+msgid_plural "{n} items"
+msgstr[0] "{n}個のアイテム"
+
+#: nautilus_my_computer/common.py
+msgid "Today"
+msgstr "今日"
+
+#: nautilus_my_computer/common.py
+msgid "Yesterday"
+msgstr "昨日"
+
+#: nautilus_my_computer/common.py
+msgid "Tomorrow"
+msgstr "明日"
+
+#: nautilus_my_computer/common.py
+#, python-brace-format
+msgid "{n} day ago"
+msgid_plural "{n} days ago"
+msgstr[0] "{n}日前"
+
+#: nautilus_my_computer/common.py
+#, python-brace-format
+msgid "In {n} day"
+msgid_plural "In {n} days"
+msgstr[0] "{n}日後"
+
+#: nautilus_my_computer/common.py
+msgid "This week"
+msgstr "今週"
+
+#: nautilus_my_computer/common.py
+msgid "Last week"
+msgstr "先週"
+
+#: nautilus_my_computer/common.py
+msgid "Next week"
+msgstr "来週"
+
+#: nautilus_my_computer/common.py
+#, python-brace-format
+msgid "{n} week ago"
+msgid_plural "{n} weeks ago"
+msgstr[0] "{n}週間前"
+
+#: nautilus_my_computer/common.py
+#, python-brace-format
+msgid "In {n} week"
+msgid_plural "In {n} weeks"
+msgstr[0] "{n}週間後"
+
+#: nautilus_my_computer/common.py
+msgid "This month"
+msgstr "今月"
+
+#: nautilus_my_computer/common.py
+msgid "Last month"
+msgstr "先月"
+
+#: nautilus_my_computer/common.py
+msgid "Next month"
+msgstr "来月"
+
+#: nautilus_my_computer/common.py
+#, python-brace-format
+msgid "{n} month ago"
+msgid_plural "{n} months ago"
+msgstr[0] "{n}ヶ月前"
+
+#: nautilus_my_computer/common.py
+#, python-brace-format
+msgid "In {n} month"
+msgid_plural "In {n} months"
+msgstr[0] "{n}ヶ月後"
+
+#: nautilus_my_computer/common.py
+msgid "This year"
+msgstr "今年"
+
+#: nautilus_my_computer/common.py
+msgid "Last year"
+msgstr "去年"
+
+#: nautilus_my_computer/common.py
+msgid "Next year"
+msgstr "来年"
+
+#: nautilus_my_computer/common.py
+#, python-brace-format
+msgid "{n} year ago"
+msgid_plural "{n} years ago"
+msgstr[0] "{n}年前"
+
+#: nautilus_my_computer/common.py
+#, python-brace-format
+msgid "In {n} year"
+msgid_plural "In {n} years"
+msgstr[0] "{n}年後"
+
+#: nautilus_my_computer/components.py
+msgid "Rename"
+msgstr ""
+
+#: nautilus_my_computer/context_menu.py
+msgid "Open in New Tab"
+msgstr "新しいタブで開く"
+
+#: nautilus_my_computer/context_menu.py
+msgid "Open in New Window"
+msgstr "新しいウィンドウで開く"
+
+#: nautilus_my_computer/context_menu.py
+msgid "Open With…"
+msgstr "アプリケーションで開く…"
+
+#: nautilus_my_computer/context_menu.py
+msgid "Remove from Bookmarks"
+msgstr "ブックマークから削除"
+
+#: nautilus_my_computer/context_menu.py
+msgid "Add to Bookmarks"
+msgstr "ブックマークに追加"
+
+#: nautilus_my_computer/context_menu.py
+#: nautilus_my_computer/preferred_folders.py
+msgid "Unpin from My Computer"
+msgstr "コンピューターからピン留めを外す"
+
+#: nautilus_my_computer/context_menu.py
+#: nautilus_my_computer/preferred_folders.py
+msgid "Pin to My Computer"
+msgstr "コンピューターにピン留め"
+
+#: nautilus_my_computer/context_menu.py
+msgid "New Folder…"
+msgstr "新しいフォルダー…"
+
+#: nautilus_my_computer/context_menu.py
+msgid "New Document"
+msgstr ""
+
+#: nautilus_my_computer/context_menu.py
+msgid "Rename…"
+msgstr "名前を変更…"
+
+#: nautilus_my_computer/context_menu.py
+msgid "Compress…"
+msgstr "圧縮…"
+
+#: nautilus_my_computer/context_menu.py
+msgid "Move to Trash"
+msgstr "ゴミ箱に移動する"
+
+#: nautilus_my_computer/main.py
+msgid "My Computer Settings"
+msgstr "My Computer for Nautilusの設定"
+
+#: nautilus_my_computer/main.py
+msgid "Open My Computer"
+msgstr ""
+
+#: nautilus_my_computer/main.py
+msgid "Recommended Apps"
+msgstr ""
+
+#: nautilus_my_computer/main.py
+msgid "Other Apps"
+msgstr ""
+
+#: nautilus_my_computer/main.py
+msgid "General"
+msgstr "全般"
+
+#: nautilus_my_computer/main.py
+msgid "Computer view"
+msgstr "コンピュータービュー"
+
+#: nautilus_my_computer/main.py
+msgid "Start on the Computer view"
+msgstr "コンピュータービューで起動"
+
+#: nautilus_my_computer/main.py
+msgid "Launch directly to the Computer view instead of Home"
+msgstr "ホームではなくコンピュータビューに直接起動"
+
+#: nautilus_my_computer/main.py
+msgid "Panel visibility"
+msgstr "パネルのカスタマイズ"
+
+#: nautilus_my_computer/main.py
+msgid ""
+"Choose how each group appears. Visible: shows the group as a normal "
+"separated section. Merged: folds the group into the On this Computer group. "
+"Hidden: hides the group entirely."
+msgstr ""
+"各グループがどのように表示されるかを選択します。 表示: グループを通常の区切ら"
+"れたセクションとして表示します。 統合: このコンピュータ内グループにグループを"
+"折り畳みます。 非表示: グループを完全に隠します。"
+
+#: nautilus_my_computer/main.py
+msgid "Visible"
+msgstr "表示"
+
+#: nautilus_my_computer/main.py
+msgid "Merged"
+msgstr "統合"
+
+#: nautilus_my_computer/main.py
+msgid "Hidden"
+msgstr "非表示"
+
+#: nautilus_my_computer/main.py nautilus_my_computer/my_computer_view.py
+msgid "Preferred Folders"
+msgstr "よく使用するフォルダー"
+
+#: nautilus_my_computer/main.py
+msgid "Show system partitions"
+msgstr "システムパーティションを表示"
+
+#: nautilus_my_computer/main.py
+msgid "Include boot and EFI partitions in the System group"
+msgstr "システムグループにbootパーティションとEFIパーティションを含める"
+
+#: nautilus_my_computer/main.py
+msgid "Hidden drives"
+msgstr "非表示にしたドライブ"
+
+#: nautilus_my_computer/main.py
+msgid "Drives you manually hide from the Computer view will appear here."
+msgstr "コンピュータービューから手動で隠したドライブがここに表示されます。"
+
+#: nautilus_my_computer/main.py
+msgid "Sidebar visibility"
+msgstr "サイドバー"
+
+#: nautilus_my_computer/main.py
+msgid "Choose which locations appear on the sidebar."
+msgstr "サイドバーにどの場所を表示するかを選択します。"
+
+#: nautilus_my_computer/main.py
+msgid "Bar Color"
+msgstr "バーの色"
+
+#: nautilus_my_computer/main.py
+msgid "Select or customize the bar color."
+msgstr "バーの色を選択またはカスタマイズします。"
+
+#: nautilus_my_computer/main.py
+msgid "Color mode"
+msgstr "カラーモード"
+
+#: nautilus_my_computer/main.py
+msgid "System accent"
+msgstr "システムのアクセントカラー"
+
+#: nautilus_my_computer/main.py
+msgid "Custom color"
+msgstr "カスタムカラー"
+
+#: nautilus_my_computer/main.py
+msgid "Custom gradient"
+msgstr "カスタムグラデーション"
+
+#: nautilus_my_computer/main.py
+msgid "Color"
+msgstr ""
+
+#: nautilus_my_computer/main.py
+msgid "Start color"
+msgstr "開始色"
+
+#: nautilus_my_computer/main.py
+msgid "End color"
+msgstr "終了色"
+
+#: nautilus_my_computer/main.py
+msgid "Extension"
+msgstr "拡張機能"
+
+#: nautilus_my_computer/main.py
+msgid "Version"
+msgstr "バージョン"
+
+#: nautilus_my_computer/main.py
+msgid "Author"
+msgstr "作者"
+
+#: nautilus_my_computer/main.py
+msgid "Source code"
+msgstr "ソースコード"
+
+#: nautilus_my_computer/main.py
+msgid "GitHub"
+msgstr "GitHub"
+
+#: nautilus_my_computer/my_computer_view.py
+msgid "Mount"
+msgstr "マウント"
+
+#: nautilus_my_computer/my_computer_view.py
+msgid "Hide"
+msgstr "非表示"
+
+#: nautilus_my_computer/my_computer_view.py
+msgid "System"
+msgstr ""
+
+#: nautilus_my_computer/my_computer_view.py
+msgid "On this Computer"
+msgstr "このコンピューター上"
+
+#: nautilus_my_computer/my_computer_view.py
+msgid "Removable"
+msgstr "リムーバブル"
+
+#: nautilus_my_computer/my_computer_view.py
+msgid "Disc"
+msgstr "ディスク"
+
+#: nautilus_my_computer/widgets.py
+msgid "Not mounted"
+msgstr "未マウント"
+
+#: nautilus_my_computer/widgets.py
+#, python-brace-format
+msgid "{free} free of {total}"
+msgstr "空き領域 {free}/{total}"
+
+#: nautilus_my_computer/widgets.py
+msgid "Program"
+msgstr ""
+
+#: nautilus_my_computer/widgets.py
+msgid "Audio"
+msgstr ""
+
+#: nautilus_my_computer/widgets.py
+msgid "Font"
+msgstr ""
+
+#: nautilus_my_computer/widgets.py
+msgid "Image"
+msgstr ""
+
+#: nautilus_my_computer/widgets.py
+msgid "Archive"
+msgstr ""
+
+#: nautilus_my_computer/widgets.py
+msgid "Markup"
+msgstr ""
+
+#: nautilus_my_computer/widgets.py
+msgid "Text"
+msgstr ""
+
+#: nautilus_my_computer/widgets.py
+msgid "Video"
+msgstr ""
+
+#: nautilus_my_computer/widgets.py
+msgid "Contacts"
+msgstr ""
+
+#: nautilus_my_computer/widgets.py
+msgid "Calendar"
+msgstr ""
+
+#: nautilus_my_computer/widgets.py
+msgid "Document"
+msgstr ""
+
+#: nautilus_my_computer/widgets.py
+msgid "Presentation"
+msgstr ""
+
+#: nautilus_my_computer/widgets.py
+msgid "Spreadsheet"
+msgstr ""
+
+#: nautilus_my_computer/widgets.py
+#, python-brace-format
+msgid "{n} document"
+msgid_plural "{n} documents"
+msgstr[0] "{n}個のドキュメント"
+
+#: nautilus_my_computer/widgets.py
+#, python-brace-format
+msgid "{n} folder"
+msgid_plural "{n} folders"
+msgstr[0] "{n}個のフォルダー"
+
+#: nautilus_my_computer/widgets.py
+#, python-brace-format
+msgid "{first} and {second}"
+msgstr "{first} と {second}"
+
+#: nautilus_my_computer/widgets.py
+msgid "Dimensions"
+msgstr ""

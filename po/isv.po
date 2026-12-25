@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: My Computer for Nautilus 0.13.2\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-01 11:48-0800\n"
-"PO-Revision-Date: 2026-09-26 17:51+0000\n"
+"PO-Revision-Date: 2026-12-02 13:53+0000\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: none\n"
 "Language: isv\n"
@@ -19,7 +19,7 @@ msgstr ""
 
 #: nautilus_my_computer/bookmarks.py
 msgid "Change Icon"
-msgstr "Izmeniti značek"
+msgstr "Izmeniti značek-ikonu"
 
 #: nautilus_my_computer/bookmarks.py
 msgid "Search icons…"
@@ -101,8 +101,8 @@ msgstr[1] "Pred {n} sedmic-nedelj"
 #, python-brace-format
 msgid "In {n} week"
 msgid_plural "In {n} weeks"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Za {n} nedelju-tydenj"
+msgstr[1] "Za {n} nedelje-tydnje"
 
 #: nautilus_my_computer/common.py
 msgid "This month"
@@ -110,75 +110,75 @@ msgstr "V tutom mesecu"
 
 #: nautilus_my_computer/common.py
 msgid "Last month"
-msgstr ""
+msgstr "Prošly-minuly mesec"
 
 #: nautilus_my_computer/common.py
 msgid "Next month"
-msgstr ""
+msgstr "Sledujuči-nastupny mesec"
 
 #: nautilus_my_computer/common.py
 #, python-brace-format
 msgid "{n} month ago"
 msgid_plural "{n} months ago"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Pred {n} mesec nazad"
+msgstr[1] "Pred {n} mesece nazad"
 
 #: nautilus_my_computer/common.py
 #, python-brace-format
 msgid "In {n} month"
 msgid_plural "In {n} months"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Za {n} mesec"
+msgstr[1] "Za {n} mesece"
 
 #: nautilus_my_computer/common.py
 msgid "This year"
-msgstr ""
+msgstr "V to-tuto leto"
 
 #: nautilus_my_computer/common.py
 msgid "Last year"
-msgstr ""
+msgstr "Prošlo-minulo leto"
 
 #: nautilus_my_computer/common.py
 msgid "Next year"
-msgstr ""
+msgstr "Sledujuče-nastupno leto"
 
 #: nautilus_my_computer/common.py
 #, python-brace-format
 msgid "{n} year ago"
 msgid_plural "{n} years ago"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Pred {n} leto nazad"
+msgstr[1] "Pred {n} let nazad"
 
 #: nautilus_my_computer/common.py
 #, python-brace-format
 msgid "In {n} year"
 msgid_plural "In {n} years"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Za {n} leto"
+msgstr[1] "Za {n} let"
 
 #: nautilus_my_computer/components.py
 msgid "Rename"
-msgstr ""
+msgstr "Preimenovati"
 
 #: nautilus_my_computer/context_menu.py
 msgid "Open in New Tab"
-msgstr ""
+msgstr "Odkryti v novoj stranici"
 
 #: nautilus_my_computer/context_menu.py
 msgid "Open in New Window"
-msgstr ""
+msgstr "Odkryti v novom oknu"
 
 #: nautilus_my_computer/context_menu.py
 msgid "Open With…"
-msgstr ""
+msgstr "Odkryti s pomočju…"
 
 #: nautilus_my_computer/context_menu.py
 msgid "Remove from Bookmarks"
-msgstr ""
+msgstr "Oddaliti iz označenij"
 
 #: nautilus_my_computer/context_menu.py
 msgid "Add to Bookmarks"
-msgstr ""
+msgstr "Dodavi v označenja"
 
 #: nautilus_my_computer/context_menu.py
 #: nautilus_my_computer/preferred_folders.py

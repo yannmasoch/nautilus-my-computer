@@ -116,3 +116,18 @@ def click_background(state: ColumnState, col: int) -> Result:
         effects.append(Navigate(state.location, (), focus=True))
     effects.append(Repaint())
     return state, effects
+
+
+def splice_diff(old: list, new: list) -> tuple[int, int, int]:
+    """The one splice turning `old` into `new`, as (position, n_removed, n_added).
+
+    Trims the common prefix and suffix so a live refresh touches only the changed
+    middle of a column: unchanged rows keep their widgets and the scroll position."""
+    limit = min(len(old), len(new))
+    start = 0
+    while start < limit and old[start] == new[start]:
+        start += 1
+    end = 0
+    while end < limit - start and old[len(old) - 1 - end] == new[len(new) - 1 - end]:
+        end += 1
+    return start, len(old) - start - end, len(new) - start - end

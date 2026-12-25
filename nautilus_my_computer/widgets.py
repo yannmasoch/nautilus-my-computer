@@ -13,8 +13,8 @@ import dataclasses
 import math
 import os
 import threading
+import weakref
 
-import cairo
 import gi
 
 gi.require_version("Adw", "1")
@@ -175,7 +175,7 @@ except (ValueError, ImportError):
     Gst = None
     GstPbutils = None
 
-from nautilus_my_computer import selection
+from nautilus_my_computer import column_state, selection
 from nautilus_my_computer import uris as uri_utils
 from nautilus_my_computer.common import (
     _CARD_WIDTH,
@@ -1302,7 +1302,7 @@ class MyComputerColumnRow(Gtk.Box):
         cut_icon.set_size_request(16, 16)
         cut_icon.set_halign(Gtk.Align.CENTER)
         cut_icon.set_valign(Gtk.Align.CENTER)
-        cut_icon.set_opacity(0.7)
+        cut_icon.set_opacity(0.55)
         cut_slot.append(cut_icon)
         self._cut_icon = cut_icon
 
@@ -1434,69 +1434,45 @@ class MyComputerColumnRow(Gtk.Box):
         self.item = None
 
     def do_snapshot(self, snapshot: Gtk.Snapshot) -> None:
-        """Draw the complete cut treatment in the padded row's bounds."""
-        if not self._is_cut:
-            Gtk.Box.do_snapshot(self, snapshot)
-            return
+        """Draw the dashed cut border around the icon, as NautilusNameCell does.
 
-        width = float(self.get_width())
-        height = float(self.get_height())
-        # A 2px stroke centered 1px from the allocation edge lands flush
-        # with the row surface instead of floating inside it.
-        inset = 1.0
-        if width <= inset * 2 or height <= inset * 2:
-            Gtk.Box.do_snapshot(self, snapshot)
-            return
-
-        bounds = Graphene.Rect()
-        bounds.init(0.0, 0.0, width, height)
-        color = self.get_color()
-
-        # The background is below GTK's normal row snapshot so native hover
-        # and selection layers retain their expected stacking order.
-        cr = snapshot.append_cairo(bounds)
-        cr.set_source_rgba(color.red, color.green, color.blue, color.alpha * 0.07)
-        # Our .mc-column-list > row rule supplies the visible row radius
-        # (9px, as in Nautilus' list view). Keep this snapshot path in sync with
-        # it because GTK does not expose a computed CSS radius to Python.
-        self._append_rounded_rectangle(cr, 0.0, 0.0, width, height, 9.0)
-        cr.fill()
-        del cr
-
+        Nautilus draws it (nautilus_ui_draw_icon_dashed_border) under the cell's
+        children and only around the icon, never the row; the icon itself is
+        swapped for the cut glyph by set_cut()."""
+        if self._is_cut:
+            ok, bounds = self._icon_stack.compute_bounds(self)
+            if ok:
+                color = self.get_color()
+                high_contrast = Adw.StyleManager.get_default().get_high_contrast()
+                color.alpha *= 0.5 if high_contrast else 0.15
+                self._append_dashed_border(snapshot, bounds, color)
         Gtk.Box.do_snapshot(self, snapshot)
 
-        cr = snapshot.append_cairo(bounds)
-        opacity = 0.5 if Adw.StyleManager.get_default().get_high_contrast() else 0.15
-        cr.set_source_rgba(color.red, color.green, color.blue, color.alpha * opacity)
-        cr.set_line_width(2.0)
-        cr.set_dash([4.0, 3.0])
-        cr.set_line_cap(cairo.LINE_CAP_ROUND)
-        self._append_rounded_rectangle(
-            cr, inset, inset, width - inset * 2.0, height - inset * 2.0, 9.0
-        )
-        cr.stroke()
-        del cr
-
     @staticmethod
-    def _append_rounded_rectangle(
-        cr: cairo.Context, x: float, y: float, width: float, height: float, radius: float
-    ) -> None:
-        """Append a rounded rectangle path to a Cairo context."""
-        left = x
-        top = y
-        right = x + width
-        bottom = y + height
-        radius = min(radius, width / 2.0, height / 2.0)
-        cr.move_to(left + radius, top)
-        cr.line_to(right - radius, top)
-        cr.arc(right - radius, top + radius, radius, -math.pi / 2.0, 0.0)
-        cr.line_to(right, bottom - radius)
-        cr.arc(right - radius, bottom - radius, radius, 0.0, math.pi / 2.0)
-        cr.line_to(left + radius, bottom)
-        cr.arc(left + radius, bottom - radius, radius, math.pi / 2.0, math.pi)
-        cr.line_to(left, top + radius)
-        cr.arc(left + radius, top + radius, radius, math.pi, math.pi * 1.5)
-        cr.close_path()
+    def _append_dashed_border(snapshot: Gtk.Snapshot, rect: Graphene.Rect, color: Gdk.RGBA) -> None:
+        """Port of nautilus_ui_draw_icon_dashed_border for the list "medium"
+        size (1.5px stroke, 6px dash, 4px radius). The dash length is the path
+        length divided into a whole number of dashes, so the pattern closes
+        with no overlap at the start point."""
+        stroke_width, ideal_dash, radius = 1.5, 6.0, 4.0
+        inner = rect.inset_r(stroke_width / 2.0, stroke_width / 2.0)
+        border_length = (
+            inner.get_width() * 2 + inner.get_height() * 2 + 2 * math.pi * radius - 8 * radius
+        )
+        dashes = max(1, round(border_length / (ideal_dash + stroke_width)))
+        dash_length = border_length / dashes
+        corner = Graphene.Size()
+        corner.init(radius, radius)
+        rounded = Gsk.RoundedRect()
+        rounded.init(inner, corner, corner, corner, corner)
+        builder = Gsk.PathBuilder.new()
+        builder.add_rounded_rect(rounded)
+        builder.close()
+        stroke = Gsk.Stroke.new(stroke_width)
+        # Native's DASH_STROKE_FRACTION is 13/20 drawn, 7/20 gap.
+        stroke.set_dash([dash_length * 13.0 / 20.0, dash_length * 7.0 / 20.0])
+        stroke.set_line_cap(Gsk.LineCap.ROUND)
+        snapshot.append_stroke(builder.to_path(), stroke, color)
 
     def row_node(self) -> Gtk.Widget | None:
         """The GTK-owned GtkListItemWidget wrapping this row -- the actual
@@ -1514,9 +1490,8 @@ class MyComputerColumnRow(Gtk.Box):
             return
         self._is_cut = cut
         if cut:
-            self.add_css_class("mc-row-cut")
-        else:
-            self.remove_css_class("mc-row-cut")
+            high_contrast = Adw.StyleManager.get_default().get_high_contrast()
+            self._cut_icon.set_opacity(0.9 if high_contrast else 0.55)
         self._icon_stack.set_visible_child_name("cut" if cut else "regular")
         self.queue_draw()
 
@@ -1942,6 +1917,22 @@ class ColumnSelection:
         return positions[0]
 
 
+def _row_key(item: "_ColumnRowItem") -> tuple:
+    """Everything a column row renders from, so a live refresh rebinds only
+    the rows whose key changed."""
+    return (
+        item.uri,
+        item.display_name,
+        item.is_dir,
+        item.mtime,
+        item.content_type,
+        item.is_hidden,
+        item.can_read,
+        item.can_execute,
+        item.icon.to_string() if item.icon is not None else None,
+    )
+
+
 class MyComputerColumn(Gtk.ScrolledWindow):
     """One fixed-width Miller column: lists the contents of a single folder.
 
@@ -1967,6 +1958,13 @@ class MyComputerColumn(Gtk.ScrolledWindow):
     ) -> None:
         super().__init__()
         self._ext = ext
+        # Live folder watch (#247): one monitor per column, re-armed whenever
+        # folder_uri changes, refreshing the rows in place (see refresh()).
+        self._folder_uri = ""
+        self._monitor: Gio.FileMonitor | None = None
+        self._refresh_source = 0
+        self._refresh_dirty = False
+        self._inplace_gen: int | None = None
         self.folder_uri = folder_uri
         # on_drag_start(column) makes this the active column before a drag
         # reads its selection, so a drag never uses another column's.
@@ -2402,6 +2400,81 @@ class MyComputerColumn(Gtk.ScrolledWindow):
         self.reload()
         self._selection_state.rebase(old_root, new_root)
 
+    @property
+    def folder_uri(self) -> str:
+        return self._folder_uri
+
+    @folder_uri.setter
+    def folder_uri(self, uri: str) -> None:
+        if uri == self._folder_uri:
+            return
+        self._folder_uri = uri
+        self._arm_monitor()
+
+    def _arm_monitor(self) -> None:
+        if self._monitor is not None:
+            self._monitor.cancel()
+            self._monitor = None
+        try:
+            monitor = Gio.File.new_for_uri(self._folder_uri).monitor_directory(
+                Gio.FileMonitorFlags.WATCH_MOVES, None
+            )
+        except GLib.Error as error:
+            # Backends without monitoring simply never update live.
+            _log(f"Could not monitor column folder {self._folder_uri!r}: {error.message}")
+            return
+        me = weakref.ref(self)
+
+        def on_changed(_monitor, _file, _other, event) -> None:
+            column = me()
+            if column is not None:
+                column._on_folder_event(event)
+
+        monitor.connect("changed", on_changed)
+        self._monitor = monitor
+
+    # Plain CHANGED fires continuously while a file is being written;
+    # CHANGES_DONE_HINT announces the end of that write.
+    _LIVE_EVENTS = frozenset(
+        {
+            Gio.FileMonitorEvent.CREATED,
+            Gio.FileMonitorEvent.DELETED,
+            Gio.FileMonitorEvent.MOVED_IN,
+            Gio.FileMonitorEvent.MOVED_OUT,
+            Gio.FileMonitorEvent.RENAMED,
+            Gio.FileMonitorEvent.ATTRIBUTE_CHANGED,
+            Gio.FileMonitorEvent.CHANGES_DONE_HINT,
+        }
+    )
+
+    def _on_folder_event(self, event: Gio.FileMonitorEvent) -> None:
+        if event not in self._LIVE_EVENTS or self._refresh_source:
+            return
+        # Debounce only: the first event arms one refresh and later events
+        # join it, so a long write can never postpone it forever.
+        me = weakref.ref(self)
+
+        def fire() -> bool:
+            column = me()
+            if column is not None:
+                column._refresh_source = 0
+                column.refresh()
+            return GLib.SOURCE_REMOVE
+
+        self._refresh_source = GLib.timeout_add(150, fire)
+
+    def refresh(self) -> None:
+        """Re-list this folder and patch only the rows that changed, keeping
+        the widgets, scroll position and selection of the rest (unlike
+        reload(), which empties the store first)."""
+        if not self._loaded or self._selection_state.reloading:
+            # A listing is already in flight and may predate the change: run
+            # again once it lands (_populate_rows).
+            self._refresh_dirty = True
+            return
+        self._inplace_gen = self._selection_state.begin_reload()
+        self._load(self._inplace_gen)
+
     def reload(self) -> None:
         """Re-enumerate this column's own folder in place (e.g. after the
         hidden-files setting changes), without touching sibling columns or
@@ -2561,6 +2634,7 @@ class MyComputerColumn(Gtk.ScrolledWindow):
             # A newer reload superseded this enumeration (its dir counts may
             # have been cancelled): never splice its stale rows in.
             return
+        in_place = gen == self._inplace_gen
         show_hidden = self._ext._nautilus_prefs.hidden_files()
         entries = []
         for info in infos:
@@ -2640,7 +2714,11 @@ class MyComputerColumn(Gtk.ScrolledWindow):
             for entry in entries
         ]
         self._show_empty_page(not items)
-        if items:
+        if in_place:
+            old_keys = [_row_key(self._store.get_item(i)) for i in range(len(self._store))]
+            pos, removed, added = column_state.splice_diff(old_keys, [_row_key(i) for i in items])
+            self._store.splice(pos, removed, items[pos : pos + added])
+        elif items:
             self._store.splice(0, 0, items)
         self._selection_state.end_reload(gen, [item.uri for item in items])
         self._notify_selection_changed()
@@ -2648,6 +2726,9 @@ class MyComputerColumn(Gtk.ScrolledWindow):
         self._loaded = True
         if callable(self._on_loaded):
             self._on_loaded(self)
+        if self._refresh_dirty:
+            self._refresh_dirty = False
+            self.refresh()
 
     def _index_for_uri(self, uri: str) -> int | None:
         for i in range(self._store.get_n_items()):
@@ -2960,6 +3041,12 @@ class MyComputerColumn(Gtk.ScrolledWindow):
 
     def destroy_enumeration(self) -> None:
         self._cancellable.cancel()
+        if self._monitor is not None:
+            self._monitor.cancel()
+            self._monitor = None
+        if self._refresh_source:
+            GLib.source_remove(self._refresh_source)
+            self._refresh_source = 0
 
 
 def _is_media_content_type(content_type: str) -> bool:

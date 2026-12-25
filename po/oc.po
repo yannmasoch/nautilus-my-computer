@@ -1,0 +1,458 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the My Computer for Nautilus package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: My Computer for Nautilus 0.13.3\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-01 11:48-0800\n"
+"PO-Revision-Date: 2026-11-03 08:51+0000\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: none\n"
+"Language: oc\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=n > 1;\n"
+
+#: nautilus_my_computer/bookmarks.py
+msgid "Change Icon"
+msgstr "Cambiar l’icòna"
+
+#: nautilus_my_computer/bookmarks.py
+msgid "Search icons…"
+msgstr "Cercar d’icònas…"
+
+#: nautilus_my_computer/bookmarks.py
+msgid "Reset"
+msgstr "Reinicializar"
+
+#: nautilus_my_computer/column_view.py
+msgid "Select"
+msgstr "Seleccionar"
+
+#: nautilus_my_computer/column_view.py
+msgid "Beta"
+msgstr "Beta"
+
+#: nautilus_my_computer/column_view.py
+msgid "Early access feature. It may contain bugs or inconsistencies."
+msgstr ""
+
+#: nautilus_my_computer/column_view.py
+msgid "Column View"
+msgstr "Vista en colomna"
+
+#: nautilus_my_computer/common.py
+#, python-brace-format
+msgid "{n} item"
+msgid_plural "{n} items"
+msgstr[0] "{n} element"
+msgstr[1] "{n} elements"
+
+#: nautilus_my_computer/common.py
+msgid "Today"
+msgstr "Uèi"
+
+#: nautilus_my_computer/common.py
+msgid "Yesterday"
+msgstr "Ièr"
+
+#: nautilus_my_computer/common.py
+msgid "Tomorrow"
+msgstr "Deman"
+
+#: nautilus_my_computer/common.py
+#, python-brace-format
+msgid "{n} day ago"
+msgid_plural "{n} days ago"
+msgstr[0] "fa {n} jorn"
+msgstr[1] "fa {n} jorns"
+
+#: nautilus_my_computer/common.py
+#, python-brace-format
+msgid "In {n} day"
+msgid_plural "In {n} days"
+msgstr[0] "d’aquí a {n} jorn"
+msgstr[1] "d’aquí a {n} jorns"
+
+#: nautilus_my_computer/common.py
+msgid "This week"
+msgstr "Aquesta setmana"
+
+#: nautilus_my_computer/common.py
+msgid "Last week"
+msgstr "La setmana passada"
+
+#: nautilus_my_computer/common.py
+msgid "Next week"
+msgstr "La setmana que ven"
+
+#: nautilus_my_computer/common.py
+#, python-brace-format
+msgid "{n} week ago"
+msgid_plural "{n} weeks ago"
+msgstr[0] "fa {n} setmana"
+msgstr[1] "fa {n} setmanas"
+
+#: nautilus_my_computer/common.py
+#, python-brace-format
+msgid "In {n} week"
+msgid_plural "In {n} weeks"
+msgstr[0] "d’aquí a {n} setmana"
+msgstr[1] "d’aquí a {n} setmanas"
+
+#: nautilus_my_computer/common.py
+msgid "This month"
+msgstr "Aqueste mes"
+
+#: nautilus_my_computer/common.py
+msgid "Last month"
+msgstr "Lo mes passat"
+
+#: nautilus_my_computer/common.py
+msgid "Next month"
+msgstr "Lo mes que ven"
+
+#: nautilus_my_computer/common.py
+#, python-brace-format
+msgid "{n} month ago"
+msgid_plural "{n} months ago"
+msgstr[0] "fa {n} mesos"
+msgstr[1] "fa {n} meses"
+
+#: nautilus_my_computer/common.py
+#, python-brace-format
+msgid "In {n} month"
+msgid_plural "In {n} months"
+msgstr[0] "d’aquí {n} mes"
+msgstr[1] "d’aquí {n} meses"
+
+#: nautilus_my_computer/common.py
+msgid "This year"
+msgstr "Ongan"
+
+#: nautilus_my_computer/common.py
+msgid "Last year"
+msgstr "L’an passat"
+
+#: nautilus_my_computer/common.py
+msgid "Next year"
+msgstr "L’an que ven"
+
+#: nautilus_my_computer/common.py
+#, python-brace-format
+msgid "{n} year ago"
+msgid_plural "{n} years ago"
+msgstr[0] "fa {n} an"
+msgstr[1] "fa {n} ans"
+
+#: nautilus_my_computer/common.py
+#, python-brace-format
+msgid "In {n} year"
+msgid_plural "In {n} years"
+msgstr[0] "d’aquí {n} an"
+msgstr[1] "d’aquí {n} ans"
+
+#: nautilus_my_computer/components.py
+msgid "Rename"
+msgstr "Renomenar"
+
+#: nautilus_my_computer/context_menu.py
+msgid "Open in New Tab"
+msgstr "Dobrir dins un onglet novèl"
+
+#: nautilus_my_computer/context_menu.py
+msgid "Open in New Window"
+msgstr "Dobrir dins una fenèstra novèla"
+
+#: nautilus_my_computer/context_menu.py
+msgid "Open With…"
+msgstr "Dobrir amb…"
+
+#: nautilus_my_computer/context_menu.py
+msgid "Remove from Bookmarks"
+msgstr ""
+
+#: nautilus_my_computer/context_menu.py
+msgid "Add to Bookmarks"
+msgstr ""
+
+#: nautilus_my_computer/context_menu.py
+#: nautilus_my_computer/preferred_folders.py
+msgid "Unpin from My Computer"
+msgstr ""
+
+#: nautilus_my_computer/context_menu.py
+#: nautilus_my_computer/preferred_folders.py
+msgid "Pin to My Computer"
+msgstr ""
+
+#: nautilus_my_computer/context_menu.py
+msgid "New Folder…"
+msgstr ""
+
+#: nautilus_my_computer/context_menu.py
+msgid "New Document"
+msgstr ""
+
+#: nautilus_my_computer/context_menu.py
+msgid "Rename…"
+msgstr ""
+
+#: nautilus_my_computer/context_menu.py
+msgid "Compress…"
+msgstr ""
+
+#: nautilus_my_computer/context_menu.py
+msgid "Move to Trash"
+msgstr ""
+
+#: nautilus_my_computer/main.py
+msgid "My Computer Settings"
+msgstr "Paramètres de Mon ordenador"
+
+#: nautilus_my_computer/main.py
+msgid "Open My Computer"
+msgstr "Dobrir Mon ordenador"
+
+#: nautilus_my_computer/main.py
+msgid "Recommended Apps"
+msgstr ""
+
+#: nautilus_my_computer/main.py
+msgid "Other Apps"
+msgstr "Autras aplicacions"
+
+#: nautilus_my_computer/main.py
+msgid "General"
+msgstr "General"
+
+#: nautilus_my_computer/main.py
+msgid "Computer view"
+msgstr "Vista Ordenador"
+
+#: nautilus_my_computer/main.py
+msgid "Start on the Computer view"
+msgstr ""
+
+#: nautilus_my_computer/main.py
+msgid "Launch directly to the Computer view instead of Home"
+msgstr ""
+
+#: nautilus_my_computer/main.py
+msgid "Panel visibility"
+msgstr "Visibilitat del panèl"
+
+#: nautilus_my_computer/main.py
+msgid ""
+"Choose how each group appears. Visible: shows the group as a normal "
+"separated section. Merged: folds the group into the On this Computer group. "
+"Hidden: hides the group entirely."
+msgstr ""
+
+#: nautilus_my_computer/main.py
+msgid "Visible"
+msgstr ""
+
+#: nautilus_my_computer/main.py
+msgid "Merged"
+msgstr ""
+
+#: nautilus_my_computer/main.py
+msgid "Hidden"
+msgstr "Amagat"
+
+#: nautilus_my_computer/main.py nautilus_my_computer/my_computer_view.py
+msgid "Preferred Folders"
+msgstr ""
+
+#: nautilus_my_computer/main.py
+msgid "Show system partitions"
+msgstr ""
+
+#: nautilus_my_computer/main.py
+msgid "Include boot and EFI partitions in the System group"
+msgstr ""
+
+#: nautilus_my_computer/main.py
+msgid "Hidden drives"
+msgstr "Lectors amagats"
+
+#: nautilus_my_computer/main.py
+msgid "Drives you manually hide from the Computer view will appear here."
+msgstr ""
+
+#: nautilus_my_computer/main.py
+msgid "Sidebar visibility"
+msgstr "Visibilitat de la barra laterala"
+
+#: nautilus_my_computer/main.py
+msgid "Choose which locations appear on the sidebar."
+msgstr ""
+
+#: nautilus_my_computer/main.py
+msgid "Bar Color"
+msgstr ""
+
+#: nautilus_my_computer/main.py
+msgid "Select or customize the bar color."
+msgstr ""
+
+#: nautilus_my_computer/main.py
+msgid "Color mode"
+msgstr "Mòde de color"
+
+#: nautilus_my_computer/main.py
+msgid "System accent"
+msgstr ""
+
+#: nautilus_my_computer/main.py
+msgid "Custom color"
+msgstr ""
+
+#: nautilus_my_computer/main.py
+msgid "Custom gradient"
+msgstr ""
+
+#: nautilus_my_computer/main.py
+msgid "Color"
+msgstr "Color"
+
+#: nautilus_my_computer/main.py
+msgid "Start color"
+msgstr ""
+
+#: nautilus_my_computer/main.py
+msgid "End color"
+msgstr ""
+
+#: nautilus_my_computer/main.py
+msgid "Extension"
+msgstr "Extension"
+
+#: nautilus_my_computer/main.py
+msgid "Version"
+msgstr "Version"
+
+#: nautilus_my_computer/main.py
+msgid "Author"
+msgstr "Autor"
+
+#: nautilus_my_computer/main.py
+msgid "Source code"
+msgstr "Còdi font"
+
+#: nautilus_my_computer/main.py
+msgid "GitHub"
+msgstr "GitHub"
+
+#: nautilus_my_computer/my_computer_view.py
+msgid "Mount"
+msgstr "Montar"
+
+#: nautilus_my_computer/my_computer_view.py
+msgid "Hide"
+msgstr "Amagar"
+
+#: nautilus_my_computer/my_computer_view.py
+msgid "System"
+msgstr "Sistèma"
+
+#: nautilus_my_computer/my_computer_view.py
+msgid "On this Computer"
+msgstr "Sus aqueste ordenador"
+
+#: nautilus_my_computer/my_computer_view.py
+msgid "Removable"
+msgstr ""
+
+#: nautilus_my_computer/my_computer_view.py
+msgid "Disc"
+msgstr "Disc"
+
+#: nautilus_my_computer/widgets.py
+msgid "Not mounted"
+msgstr "Non montat"
+
+#: nautilus_my_computer/widgets.py
+#, python-brace-format
+msgid "{free} free of {total}"
+msgstr "{free} liure de {total}"
+
+#: nautilus_my_computer/widgets.py
+msgid "Program"
+msgstr ""
+
+#: nautilus_my_computer/widgets.py
+msgid "Audio"
+msgstr ""
+
+#: nautilus_my_computer/widgets.py
+msgid "Font"
+msgstr "Polissa"
+
+#: nautilus_my_computer/widgets.py
+msgid "Image"
+msgstr ""
+
+#: nautilus_my_computer/widgets.py
+msgid "Archive"
+msgstr "Archiu"
+
+#: nautilus_my_computer/widgets.py
+msgid "Markup"
+msgstr "Balisatge"
+
+#: nautilus_my_computer/widgets.py
+msgid "Text"
+msgstr "Tèxte"
+
+#: nautilus_my_computer/widgets.py
+msgid "Video"
+msgstr "Vidèo"
+
+#: nautilus_my_computer/widgets.py
+msgid "Contacts"
+msgstr ""
+
+#: nautilus_my_computer/widgets.py
+msgid "Calendar"
+msgstr "Calendièr"
+
+#: nautilus_my_computer/widgets.py
+msgid "Document"
+msgstr ""
+
+#: nautilus_my_computer/widgets.py
+msgid "Presentation"
+msgstr "Presentacion"
+
+#: nautilus_my_computer/widgets.py
+msgid "Spreadsheet"
+msgstr "Fuèlh de calcul"
+
+#: nautilus_my_computer/widgets.py
+#, python-brace-format
+msgid "{n} document"
+msgid_plural "{n} documents"
+msgstr[0] "{n} document"
+msgstr[1] "{n} documents"
+
+#: nautilus_my_computer/widgets.py
+#, python-brace-format
+msgid "{n} folder"
+msgid_plural "{n} folders"
+msgstr[0] "{n} dossièr"
+msgstr[1] "{n} dossièrs"
+
+#: nautilus_my_computer/widgets.py
+#, python-brace-format
+msgid "{first} and {second}"
+msgstr "{first} e {second}"
+
+#: nautilus_my_computer/widgets.py
+msgid "Dimensions"
+msgstr "Dimensions"
