@@ -521,17 +521,6 @@ class _ColumnViewHost:
         canvas_click.connect("released", self._on_canvas_clicked)
         aligner.add_controller(canvas_click)
 
-        # Nothing native derives a "line"/"row" size for us here (that's
-        # normally what a GtkTextView/GtkListView reports) -- step-increment
-        # is left at GTK's raw default of 0. There's no GNOME setting for
-        # this either (mouse/touchpad "speed" is pointer acceleration,
-        # unrelated); the native convention is simply that whoever owns the
-        # scrollable content defines it. A third of a column width reads as
-        # a natural, visible pan per discrete wheel notch (see
-        # _on_capture_scroll, which reads this back rather than keeping its
-        # own separate constant).
-        scroller.get_hadjustment().set_step_increment(COLUMN_WIDTH / 3)
-
         scroller.get_hadjustment().connect("changed", self._on_hadjustment_changed)
         # GtkWidget has no live "width"/"height" GObject property in this GTK
         # version (only "width-request"/"height-request" -- confirmed via
@@ -2789,26 +2778,33 @@ class _ColumnViewHost:
         self._arm_scroll_settle_timer()
 
     def _on_capture_scroll(self, controller, dx: float, dy: float) -> bool:
-        """Pan the Miller chain horizontally for a horizontal-intent scroll,
-        claiming the event before any column can consume it (see the
-        CAPTURE-phase controller wired in __init__). Horizontal intent is
-        either a real horizontal delta (dx, e.g. a tilt-wheel or trackpad) or
-        Shift+vertical-wheel (dy with the Shift modifier -- the Linux
-        convention; a probe confirmed the event arrives as a plain dy, not a
-        pre-swapped dx). A plain vertical scroll with no Shift is left alone
-        (EVENT_PROPAGATE) so each column keeps scrolling its own list."""
-        if dx != 0:
-            pan = dx
-        else:
-            event = controller.get_current_event()
-            state = event.get_modifier_state() if event is not None else 0
-            if not (state & Gdk.ModifierType.SHIFT_MASK):
-                return Gdk.EVENT_PROPAGATE
-            pan = dy
-        if pan == 0:
+        """Pan the chain for Shift+vertical scroll, mirroring GTK's own
+        GtkScrolledWindow (scrolled_window_scroll in gtkscrolledwindow.c).
+
+        GTK swaps the deltas when Shift is held, but its per-column
+        scroll handler decides whether to pass the event on using the
+        unswapped deltas, so a column with vertical overflow swallows a
+        Shift+wheel without moving anything. Claiming it here, in the CAPTURE
+        phase, is the only way to pan. Everything else (plain scrolling, real
+        horizontal deltas from a trackpad or tilt wheel) propagates so the
+        outer scroller handles it natively, including kinetic scrolling
+        (issue #213). The scale factors below are GTK's own."""
+        event = controller.get_current_event()
+        state = event.get_modifier_state() if event is not None else 0
+        shift = bool(state & Gdk.ModifierType.SHIFT_MASK)
+        unit = controller.get_unit()
+        if not shift or dy == 0:
             return Gdk.EVENT_PROPAGATE
         adj = self.scroller.get_hadjustment()
-        target = adj.get_value() + pan * adj.get_step_increment()
+        if unit == Gdk.ScrollUnit.WHEEL:
+            # get_wheel_detent_scroll_step(): page_size ^ (2/3) per notch.
+            delta = dy * adj.get_page_size() ** (2.0 / 3.0)
+        elif unit == Gdk.ScrollUnit.SURFACE:
+            # MAGIC_SCROLL_FACTOR: trackpad pixels are scaled by 2.5.
+            delta = dy * 2.5
+        else:
+            return Gdk.EVENT_PROPAGATE
+        target = adj.get_value() + delta
         adj.set_value(max(adj.get_lower(), min(adj.get_upper() - adj.get_page_size(), target)))
         return Gdk.EVENT_STOP
 
