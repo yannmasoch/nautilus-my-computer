@@ -2,6 +2,7 @@
 
 import functools
 import os
+import weakref
 
 import gi
 
@@ -25,6 +26,7 @@ from nautilus_my_computer.common import (
     _log,
     _native,
     _native_label,
+    _weak_callback,
 )
 from nautilus_my_computer.context_menu import (
     ContextMenu,
@@ -641,10 +643,12 @@ class _ColumnViewHost:
         column.connect_selection_changed(lambda: self._push_selection_to_native(column))
         column.connect_selection_changed(self._repaint)
         left_click = Gtk.GestureClick(button=Gdk.BUTTON_PRIMARY)
-        left_click.connect("released", self._on_column_background_clicked, column)
+        left_click.connect("released", _weak_callback(self._on_column_background_clicked, column))
         column.add_controller(left_click)
         right_click = Gtk.GestureClick(button=3)
-        right_click.connect("pressed", self._on_column_background_right_clicked, column)
+        right_click.connect(
+            "pressed", _weak_callback(self._on_column_background_right_clicked, column)
+        )
         column.add_controller(right_click)
         return column
 
@@ -2933,7 +2937,16 @@ class _ColumnViewHost:
     def _start_fade_animation(
         self, widget: Gtk.Widget, duration: int = SCROLL_ANIMATION_DURATION_MS
     ) -> None:
-        target = Adw.CallbackAnimationTarget.new(widget.set_opacity)
+        # Weak: the target's callback is held in C and widget keeps the animation
+        # (below), so passing widget.set_opacity would keep widget alive for good.
+        target_ref = weakref.ref(widget)
+
+        def set_opacity(value: float) -> None:
+            faded = target_ref()
+            if faded is not None:
+                faded.set_opacity(value)
+
+        target = Adw.CallbackAnimationTarget.new(set_opacity)
         animation = Adw.TimedAnimation.new(widget, 0.0, 1.0, duration, target)
         animation.set_easing(Adw.Easing.EASE_OUT_CUBIC)
         # Kept alive on the widget itself so it isn't GC'd mid-flight (same

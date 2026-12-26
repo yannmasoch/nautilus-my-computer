@@ -211,6 +211,7 @@ from nautilus_my_computer.common import (
     _nautilus_list_icon_size,
     _resolve_custom_gicon,
     _set_regular_icon,
+    _weak_callback,
     admin_backend_available,
 )
 from nautilus_my_computer.components import set_row_drop_active
@@ -1740,7 +1741,10 @@ class _DisplaySelection(GObject.Object, Gio.ListModel, Gtk.SelectionModel):
         super().__init__()
         self._store = store
         self._shown: frozenset[str] = frozenset()
-        store.connect("items-changed", lambda _s, pos, rem, add: self.items_changed(pos, rem, add))
+        store.connect("items-changed", _weak_callback(self._on_store_items_changed))
+
+    def _on_store_items_changed(self, _store, position: int, removed: int, added: int) -> None:
+        self.items_changed(position, removed, added)
 
     def do_get_item_type(self):
         return self._store.get_item_type()
@@ -2052,14 +2056,15 @@ class MyComputerColumn(Gtk.ScrolledWindow):
         # path highlight, never written into the selection (#178).
         self.path_uri: str | None = None
         self._selection_callbacks: list = []
-        self._selection.connect("selection-changed", lambda *_args: self._refresh_rows())
+        refresh_rows = _weak_callback(self._refresh_rows)
+        self._selection.connect("selection-changed", lambda *_args: refresh_rows())
         self._row_widgets: dict[int, MyComputerColumnRow] = {}
 
         factory = Gtk.SignalListItemFactory()
-        factory.connect("setup", self._on_factory_setup)
-        factory.connect("bind", self._on_factory_bind)
-        factory.connect("unbind", self._on_factory_unbind)
-        factory.connect("teardown", self._on_factory_teardown)
+        factory.connect("setup", _weak_callback(self._on_factory_setup))
+        factory.connect("bind", _weak_callback(self._on_factory_bind))
+        factory.connect("unbind", _weak_callback(self._on_factory_unbind))
+        factory.connect("teardown", _weak_callback(self._on_factory_teardown))
 
         self.list_view = Gtk.ListView(model=self._selection, factory=factory)
         # Not .navigation-sidebar: column rows follow Nautilus' list view, see the
@@ -2076,7 +2081,7 @@ class MyComputerColumn(Gtk.ScrolledWindow):
         # the persistent recycled widget instead of a per-row post-load loop.
         # Gtk.ListView still emits "activate" for keyboard (Enter/Space) with
         # the flag off, so that path is unaffected.
-        self.list_view.connect("activate", self._on_view_activated)
+        self.list_view.connect("activate", _weak_callback(self._on_view_activated))
 
         # Matches Nautilus's own empty-folder state (nautilus-files-view.c
         # update_empty_view -- AdwStatusPage, "folder-symbolic" icon, "Folder
@@ -2105,8 +2110,8 @@ class MyComputerColumn(Gtk.ScrolledWindow):
         self.set_child(self.list_view)
 
         background_drop = self._new_drop_target()
-        background_drop.connect("motion", self._on_background_drop_motion)
-        background_drop.connect("drop", self._on_background_drop)
+        background_drop.connect("motion", _weak_callback(self._on_background_drop_motion))
+        background_drop.connect("drop", _weak_callback(self._on_background_drop))
         self.add_controller(background_drop)
 
         # Outline the column for any drag over it, rows included. A motion
@@ -2117,8 +2122,8 @@ class MyComputerColumn(Gtk.ScrolledWindow):
         drag_over.set_propagation_phase(Gtk.PropagationPhase.CAPTURE)
         # A style class, not :drop(active): the column's own Gtk.DropTarget
         # clears that state flag whenever it rejects a drag.
-        drag_over.connect("enter", lambda *_a: self.add_css_class("mc-drop-over"))
-        drag_over.connect("leave", lambda *_a: self.remove_css_class("mc-drop-over"))
+        drag_over.connect("enter", lambda c, *_a: c.get_widget().add_css_class("mc-drop-over"))
+        drag_over.connect("leave", lambda c, *_a: c.get_widget().remove_css_class("mc-drop-over"))
         self.add_controller(drag_over)
 
         self._load(self._selection_state.begin_reload())
@@ -2144,8 +2149,8 @@ class MyComputerColumn(Gtk.ScrolledWindow):
         list_item.set_focusable(False)
 
         click = Gtk.GestureClick(button=0)
-        click.connect("pressed", self._on_row_widget_pressed, row)
-        click.connect("released", self._on_row_widget_released, row)
+        click.connect("pressed", _weak_callback(self._on_row_widget_pressed, row))
+        click.connect("released", _weak_callback(self._on_row_widget_released, row))
         row.add_controller(click)
 
         # CAPTURE like nautilus-list-base.c, so a drag is not shadowed by the
@@ -2154,16 +2159,16 @@ class MyComputerColumn(Gtk.ScrolledWindow):
         drag = Gtk.DragSource()
         drag.set_actions(Gdk.DragAction.COPY | Gdk.DragAction.MOVE)
         drag.set_propagation_phase(Gtk.PropagationPhase.CAPTURE)
-        drag.connect("prepare", self._on_row_drag_prepare, row)
-        drag.connect("drag-begin", self._on_row_drag_begin, row)
-        drag.connect("drag-end", self._on_row_drag_end)
+        drag.connect("prepare", _weak_callback(self._on_row_drag_prepare, row))
+        drag.connect("drag-begin", _weak_callback(self._on_row_drag_begin, row))
+        drag.connect("drag-end", _weak_callback(self._on_row_drag_end))
         row.add_controller(drag)
 
         row_drop = self._new_drop_target()
-        row_drop.connect("accept", lambda _t, _d: row.is_dir)
-        row_drop.connect("motion", self._on_row_drop_motion, row)
-        row_drop.connect("leave", self._on_row_drop_leave, row)
-        row_drop.connect("drop", self._on_row_drop, row)
+        row_drop.connect("accept", lambda t, _d: t.get_widget().is_dir)
+        row_drop.connect("motion", _weak_callback(self._on_row_drop_motion, row))
+        row_drop.connect("leave", _weak_callback(self._on_row_drop_leave, row))
+        row_drop.connect("drop", _weak_callback(self._on_row_drop, row))
         row.add_controller(row_drop)
 
     @staticmethod
@@ -2288,9 +2293,13 @@ class MyComputerColumn(Gtk.ScrolledWindow):
         )
 
     def _on_row_drag_begin(self, source, _drag, row: "MyComputerColumnRow") -> None:
+        # Hovering a folder open can remove this column mid-drag: stay alive
+        # until drag-end, whose handler only holds us weakly.
+        source._mc_column = self
         source.set_icon(Gtk.WidgetPaintable.new(row._icon_stack), 0, 0)
 
-    def _on_row_drag_end(self, _source, _drag, _delete_data) -> None:
+    def _on_row_drag_end(self, source, _drag, _delete_data) -> None:
+        source._mc_column = None
         if self._on_drag_end is not None:
             self._on_drag_end(self)
 
@@ -2774,9 +2783,8 @@ class MyComputerColumn(Gtk.ScrolledWindow):
     def connect_selection_changed(self, callback) -> None:
         """Call callback() after any change of this column's row selection."""
         if not self._selection_callbacks:
-            self._selection.connect(
-                "selection-changed", lambda *_args: self._notify_selection_changed()
-            )
+            notify = _weak_callback(self._notify_selection_changed)
+            self._selection.connect("selection-changed", lambda *_args: notify())
         self._selection_callbacks.append(callback)
 
     def _notify_selection_changed(self) -> None:
@@ -3363,9 +3371,9 @@ class MyComputerPreviewColumn(Gtk.Box):
         # The gesture is left with GTK's default button (1, primary-only) --
         # middle/secondary never reach these handlers.
         click = Gtk.GestureClick()
-        click.connect("pressed", self._on_preview_area_pressed)
-        click.connect("released", self._on_preview_area_released)
-        click.connect("stopped", self._on_preview_area_stopped)
+        click.connect("pressed", _weak_callback(self._on_preview_area_pressed))
+        click.connect("released", _weak_callback(self._on_preview_area_released))
+        click.connect("stopped", _weak_callback(self._on_preview_area_stopped))
         preview_area.add_controller(click)
         self.append(preview_area)
 
@@ -3643,7 +3651,7 @@ class MyComputerPreviewColumn(Gtk.Box):
         elif GstPbutils is not None:
             self._dim_row.set_visible(True)
             self._discoverer = GstPbutils.Discoverer.new(5 * Gst.SECOND)
-            self._discoverer.connect("discovered", self._on_video_discovered)
+            self._discoverer.connect("discovered", _weak_callback(self._on_video_discovered))
             self._discoverer.start()
             self._discoverer.discover_uri_async(self.file_uri)
         else:

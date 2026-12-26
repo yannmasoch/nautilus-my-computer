@@ -9,6 +9,7 @@ lookup, icon pinning) used by every native-UI injection target.
 import gettext
 import os
 import re
+import weakref
 from xml.etree import ElementTree
 
 import gi
@@ -765,6 +766,27 @@ def _pin_icon(img: Gtk.Image, icon_name: str) -> None:
     img.connect("notify::paintable", _on_changed)
     img.connect("notify::storage-type", _on_changed)
     img.connect("notify::visible", _on_changed)
+
+
+def _weak_callback(method, *data):
+    """A signal handler calling method(*signal_args, *data) that keeps neither
+    method's object nor data alive.
+
+    GTK holds handlers in C, where Python's garbage collector cannot see them:
+    a widget connecting its own method (or itself as user data) to its own
+    child or controller would otherwise never be finalized (#243).
+    """
+    method_ref = weakref.WeakMethod(method)
+    data_refs = [weakref.ref(obj) for obj in data]
+
+    def callback(*args):
+        bound = method_ref()
+        objects = [ref() for ref in data_refs]
+        if bound is None or any(obj is None for obj in objects):
+            return None
+        return bound(*args, *objects)
+
+    return callback
 
 
 # Some icon themes ship a monochrome (symbolic-looking) variant of an
