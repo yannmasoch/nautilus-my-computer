@@ -674,6 +674,7 @@ class MyComputerExtension(GObject.GObject, Nautilus.MenuProvider):
         self._nautilus_prefs = nautilus_prefs.NautilusPrefs()
         self._bar_css_provider = Gtk.CssProvider()
         self._bar_css_display = None
+        self._view_css_displays = set()  # displays that have my_computer_view._CSS
 
         self._gsettings = _get_gsettings()
         if self._gsettings:
@@ -785,11 +786,34 @@ class MyComputerExtension(GObject.GObject, Nautilus.MenuProvider):
         self._schedule_window_init(win)
 
     def _on_window_added_early(self, _app, win: Gtk.Window) -> None:
-        """Start on Computer without showing Home first (issue #259)."""
-        if self._start_on_disks and _is_nautilus_window(win) and not _is_file_chooser_window(win):
+        """Hide the native Computer view (#260) and start on Computer without
+        showing Home first (#259)."""
+        if not _is_nautilus_window(win) or _is_file_chooser_window(win):
+            return
+        self._prepare_window(win)
+        if self._start_on_disks:
             # The window has no tab yet. Run once Nautilus has requested Home,
             # ahead of the load, which is asynchronous.
             GLib.idle_add(self._redirect_home_to_disks, win, priority=GLib.PRIORITY_HIGH)
+
+    def _prepare_window(self, win: Gtk.Window) -> None:
+        """What must be in place before the window's first frame."""
+        self._load_view_css(win.get_display())
+        # A file chooser never gets our panel, so it keeps the native view.
+        if DEBUG_MAIN_VIEW_ACTIVE and not _is_file_chooser_window(win):
+            my_computer_view.hide_native_computer(win)
+
+    def _load_view_css(self, display) -> None:
+        if display in self._view_css_displays:
+            return
+        self._view_css_displays.add(display)
+        css = Gtk.CssProvider()
+        css.load_from_data(my_computer_view._CSS)
+        Gtk.StyleContext.add_provider_for_display(
+            display,
+            css,
+            Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION,
+        )
 
     def _redirect_home_to_disks(self, win: Gtk.Window) -> bool:
         """Replace a pending Home load with computer:///. If this misses,
@@ -846,14 +870,9 @@ class MyComputerExtension(GObject.GObject, Nautilus.MenuProvider):
         return GLib.SOURCE_REMOVE
 
     def _init_window(self, win: Gtk.Window) -> bool:
-        css = Gtk.CssProvider()
-        css.load_from_data(my_computer_view._CSS)
+        # Also done on window-added; this covers a window that predates the hook.
+        self._prepare_window(win)
         display = win.get_display()
-        Gtk.StyleContext.add_provider_for_display(
-            display,
-            css,
-            Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION,
-        )
         css_sidebar = Gtk.CssProvider()
         css_sidebar.load_from_data(_CSS_SIDEBAR)
         Gtk.StyleContext.add_provider_for_display(

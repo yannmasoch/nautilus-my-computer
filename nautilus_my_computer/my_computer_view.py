@@ -130,6 +130,9 @@ VIEW_DISKINFO = "diskinfo"  # visible_view token -- our panel, elected on this s
 _SLOT_STACK_CHILD_NAME = "mc-computer"
 _SLOT_INIT_RETRY_MS = 20  # retry interval while waiting for a new slot to settle
 _SLOT_INIT_MAX_ATTEMPTS = 100  # ~2s budget, mirrors main.py's _WIN_INIT_MAX_ATTEMPTS
+# Put on a slot's native content while it is on computer:///, so Nautilus's own
+# drive list is never painted (#260). Paint only: the widget tree is untouched.
+_HIDDEN_NATIVE_CSS_CLASS = "vanilla-diskinfo-view-hidden"
 
 
 def _disk_context_menu(ext, win, m) -> ContextMenu:
@@ -496,6 +499,9 @@ _CSS = b"""
        200 (THEME), this loads at 600 (APPLICATION) - themes cannot override it.
        Only user stylesheets at priority 800 (USER) can, which is correct behavior. */
     --diskinfo-selection-grey: #959595;
+}
+.vanilla-diskinfo-view-hidden > * {
+    opacity: 0;
 }
 .diskinfo-panel {
 }
@@ -1139,6 +1145,36 @@ def _window_is_at_disks(win) -> bool:
             pass
         fallback = loc
     return fallback is not None and fallback.equal(_DISKS_FILE)
+
+
+def hide_native_computer(win: Gtk.Window) -> None:
+    """Keep Nautilus's own computer:/// content invisible in every current and
+    future tab of `win`, from before the first frame (#260). Safe to call
+    twice for the same window."""
+    if getattr(win, "_mc_native_hidden", False):
+        return
+    win._mc_native_hidden = True
+    common.watch_slots(win, _watch_native_content)
+
+
+def _watch_native_content(_win: Gtk.Window, slot: Gtk.Widget) -> None:
+    stack = common._find_slot_stack(slot)
+    native = stack.get_first_child() if stack is not None else None
+    if native is None or getattr(slot, "_mc_native_watched", False):
+        return
+    slot._mc_native_watched = True
+
+    # Nautilus reuses this widget for every location, so CSS alone cannot tell
+    # computer:/// apart: the class follows the slot's location.
+    def _sync(slot, _pspec=None) -> None:
+        location = slot.get_property("location")
+        if location is not None and location.equal(_DISKS_FILE):
+            native.add_css_class(_HIDDEN_NATIVE_CSS_CLASS)
+        else:
+            native.remove_css_class(_HIDDEN_NATIVE_CSS_CLASS)
+
+    slot.connect("notify::location", _sync)
+    _sync(slot)
 
 
 def _slot_panel_state(slot) -> dict | None:

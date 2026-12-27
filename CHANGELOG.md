@@ -7,6 +7,8 @@ All notable changes to this project are documented here.
 ## v0.13.6
 
 ### Fixed
+- The plain Computer view of Files no longer flashes before My Computer appears, at startup or
+  in a new tab.
 - The Computer view no longer sometimes appears, unresponsive, on top of your Home folder when
   Files starts.
 - With "start on Computer" enabled, Files no longer shows your Home folder for a moment before
