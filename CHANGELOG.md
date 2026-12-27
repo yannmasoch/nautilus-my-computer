@@ -9,6 +9,8 @@ All notable changes to this project are documented here.
 ### Fixed
 - The Computer view no longer sometimes appears, unresponsive, on top of your Home folder when
   Files starts.
+- With "start on Computer" enabled, Files no longer shows your Home folder for a moment before
+  switching to Computer.
 
 ---
 

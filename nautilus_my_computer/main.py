@@ -695,6 +695,12 @@ class MyComputerExtension(GObject.GObject, Nautilus.MenuProvider):
         if hasattr(style_manager.props, "accent_color"):
             style_manager.connect("notify::accent-color", lambda *_a: self._apply_bar_color())
 
+        # Connected here, not in _late_init: an extension loads before the first
+        # window exists, and an idle would run too late to redirect it (#259).
+        app = Gtk.Application.get_default()
+        if app:
+            app.connect("window-added", self._on_window_added_early)
+
         my_computer_view.init_data_watchers(self)
         column_view.init_icon_watcher(self)
         GLib.idle_add(self._late_init)
@@ -777,6 +783,21 @@ class MyComputerExtension(GObject.GObject, Nautilus.MenuProvider):
     def _on_window_added(self, _app, win: Gtk.Window) -> None:
         """Instant handler for new Nautilus windows — defers injection until load settles."""
         self._schedule_window_init(win)
+
+    def _on_window_added_early(self, _app, win: Gtk.Window) -> None:
+        """Start on Computer without showing Home first (issue #259)."""
+        if self._start_on_disks and _is_nautilus_window(win) and not _is_file_chooser_window(win):
+            # The window has no tab yet. Run once Nautilus has requested Home,
+            # ahead of the load, which is asynchronous.
+            GLib.idle_add(self._redirect_home_to_disks, win, priority=GLib.PRIORITY_HIGH)
+
+    def _redirect_home_to_disks(self, win: Gtk.Window) -> bool:
+        """Replace a pending Home load with computer:///. If this misses,
+        _navigate_to_disks still redirects once the window has settled."""
+        location = _active_slot_location(win)
+        if location is not None and location.equal(Gio.File.new_for_path(GLib.get_home_dir())):
+            self._navigate_current_in_place(DISKS_URI, win)
+        return GLib.SOURCE_REMOVE
 
     def _schedule_window_init(self, win: Gtk.Window) -> None:
         """Wait for the window's first view load to settle, then inject on a
