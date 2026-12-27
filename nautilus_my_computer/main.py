@@ -2006,6 +2006,12 @@ class MyComputerExtension(GObject.GObject, Nautilus.MenuProvider):
         _rebuild_hidden_rows()
         _hidden_sig = self._gsettings.connect("changed::hidden-drives", _rebuild_hidden_rows)
 
+        def _on_close_request(_window: Gtk.Window) -> bool:
+            self._gsettings.disconnect(_hidden_sig)
+            return False  # let the window close
+
+        pref_win.connect("close-request", _on_close_request)
+
         sidebar_vis_group = Adw.PreferencesGroup()
         sidebar_vis_group.set_title(_("Sidebar visibility"))
         sidebar_vis_group.set_description(_("Choose which locations appear on the sidebar."))
