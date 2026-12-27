@@ -1467,42 +1467,20 @@ class MyComputerExtension(GObject.GObject, Nautilus.MenuProvider):
                 self._navigate_to_disks(win)
                 return
 
-        panel_state = self._active_panel_state(win)
-        # Read the slot's own location rather than the panel's visible_view
-        # flag: Nautilus emits "locations-changed" from inside its own
-        # notify::location handler (nautilus-window.c on_slot_location_changed),
-        # which it connected long before my_computer_view's per-slot watcher,
-        # so this runs *before* _enter_panel/_leave_panel has updated that
-        # flag. The location is the same ground truth both of them act on,
-        # and it is already committed by the time either handler runs.
+        # Like the native sidebar rows, the Computer row and the rest of the
+        # computer:/// chrome follow the slot's location and nothing else. The
+        # panel may not exist yet: it is injected once the slot has loaded, and
+        # nothing calls this function again at that point (issue #258).
         location = _active_slot_location(win)
         at_disks = location is not None and location.equal(_DISKS_FILE)
-        in_view = panel_state is not None and at_disks
-        if in_view:
-            GLib.idle_add(self._set_computer_sidebar_selected, state, True)
-
+        GLib.idle_add(self._set_computer_sidebar_selected, state, at_disks)
+        if at_disks:
             # Re-pin the chrome icons (path-bar chip + sidebar row) every time
             # the active tab arrives at the computer view.
             if DEBUG_PATHBAR_ACTIVE:
                 GLib.idle_add(lambda w=win: self._fix_pathbar_icon(w) or False)
             if DEBUG_LOCATION_FILTER_ACTIVE:
                 GLib.idle_add(lambda w=win: self._attach_location_filter_watch(w) or False)
-        elif state.get("_chrome_in_view"):
-            # Only on the actual transition away from the panel (not on every
-            # subsequent files-view navigation) -- re-derive our sidebar
-            # highlight from the aggregate native selection rather than
-            # blindly unselecting. The Computer row is selected manually on
-            # entry (no live native row to mirror), so on exit nothing fires
-            # a native signal to clear it. Re-running the mirror sync clears
-            # our row when the destination (e.g. /tmp/) is not one of our
-            # places, and leaves it intact when the mirror already picked an
-            # owned place.
-            sync = state.get("sidebar_sync")
-            if callable(sync):
-                GLib.idle_add(lambda s=sync: (s(), False)[1])
-            else:
-                GLib.idle_add(self._set_computer_sidebar_selected, state, False)
-        state["_chrome_in_view"] = in_view
 
         # Nautilus keeps one view-options control and menu model per window.
         # Refresh our chrome and stable menu section when the active slot moves
