@@ -4,6 +4,14 @@ All notable changes to this project are documented here.
 
 ---
 
+## v0.13.6
+
+### Fixed
+- The Computer view no longer sometimes appears, unresponsive, on top of your Home folder when
+  Files starts.
+
+---
+
 ## v0.13.5
 Column View gets Shift+Delete, live folder refresh, working cut and paste, and gentler trackpad
 scrolling, plus fixes for disk cards and a startup crash, and five new translations.

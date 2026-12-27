@@ -1227,8 +1227,25 @@ def _do_inject_into_slot(ext, win: Gtk.Window, slot: Gtk.Widget) -> bool:
     slot.connect("notify::location", _on_slot_location_changed, ext, win)
     loc = slot.get_property("location")
     if loc is not None and loc.equal(_DISKS_FILE):
-        _enter_panel(ext, win, slot)
+        if _slot_idle(slot):
+            _enter_panel(ext, win, slot)
+        else:
+            _enter_panel_when_idle(ext, win, slot)
     return GLib.SOURCE_REMOVE
+
+
+def _enter_panel_when_idle(ext, win: Gtk.Window, slot: Gtk.Widget) -> None:
+    """Elect the panel once `slot` stops loading. `location` also reports a
+    move that is still pending, and _enter_panel's slot.stop would cancel it,
+    leaving the panel over the previous folder (#258)."""
+
+    def _on_allow_stop(slot, _pspec) -> None:
+        if slot.get_property("allow-stop"):
+            return
+        slot.disconnect(handler_id)
+        _on_slot_location_changed(slot, None, ext, win)
+
+    handler_id = slot.connect("notify::allow-stop", _on_allow_stop)
 
 
 def _on_slot_stack_child_changed(stack, _pspec, slot: Gtk.Widget) -> None:

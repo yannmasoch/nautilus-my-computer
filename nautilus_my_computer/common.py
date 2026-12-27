@@ -504,7 +504,11 @@ def schedule_slot_init(
     templates-menu rebuild). Idempotent via marker_attr, an attribute
     `do_inject` itself sets on `slot` once injection succeeds -- callers pass
     a distinct attribute name per feature so two features can each inject
-    into the same slot independently."""
+    into the same slot independently.
+
+    `is_settled` is checked again right before injecting: a navigation can
+    start between queueing the idle and running it (#258). Once
+    max_attempts is used up, `do_inject` runs anyway."""
     if getattr(slot, marker_attr, None) is not None:
         return
     attempts = [0]
@@ -516,7 +520,16 @@ def schedule_slot_init(
         settled = is_settled(slot)
         if not settled and attempts[0] <= max_attempts:
             return GLib.SOURCE_CONTINUE
-        GLib.idle_add(do_inject, slot, priority=GLib.PRIORITY_LOW)
+        GLib.idle_add(_inject, priority=GLib.PRIORITY_LOW)
+        return GLib.SOURCE_REMOVE
+
+    def _inject() -> bool:
+        if getattr(slot, marker_attr, None) is not None:
+            return GLib.SOURCE_REMOVE
+        if attempts[0] <= max_attempts and not is_settled(slot):
+            GLib.timeout_add(retry_ms, _try)
+        else:
+            do_inject(slot)
         return GLib.SOURCE_REMOVE
 
     GLib.timeout_add(retry_ms, _try)
