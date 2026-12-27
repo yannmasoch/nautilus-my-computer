@@ -27,6 +27,7 @@ from gi.repository import Adw, Gdk, Gio, GLib, GObject, Gtk, Nautilus, Pango
 from nautilus_my_computer import (
     bookmarks,
     column_view,
+    common,
     file_view_menu,
     location_filter,
     my_computer_view,
@@ -138,8 +139,6 @@ DBUS_PATH_FILE_MANAGER = "/org/freedesktop/FileManager1"
 # GSettings changed, Gio.FileMonitor, Gtk.Application window-added). The values
 # below are one-shot retry/debounce intervals, not continuous poll periods.
 _REFRESH_DEBOUNCE_MS = 300  # coalesce rapid mount/unmount/plug events
-_WIN_INIT_RETRY_MS = 20  # retry interval while waiting for NautilusWindow widget tree
-_WIN_INIT_MAX_ATTEMPTS = 100  # ~2 s budget waiting for the first view load to settle
 _NAV_RETRY_MS = 60  # retry interval while navigating to computer:///
 _NAV_RETRY_MAX_ATTEMPTS = 25  # 25 x 60 ms ~= 1.5 s budget, then stay on Home
 _TAB_WAIT_MS = 50  # retry interval while waiting for a new tab slot
@@ -839,29 +838,16 @@ class MyComputerExtension(GObject.GObject, Nautilus.MenuProvider):
         """
         if not _is_nautilus_window(win) or win in self._windows:
             return
-        attempts = [0]
-
-        def _try() -> bool:
-            if win in self._windows:
-                return GLib.SOURCE_REMOVE
-            attempts[0] += 1
-            # Hold off until the first load has settled (title resolved to a
-            # real location, not "Loading…"). Measured: title-settle is the
-            # latest of the real readiness signals (tree/mapped/title), lagging
-            # by ~20-40ms — typically settling within ~20-65ms of window-added.
-            # No fixed floor: PRIORITY_LOW on the injection idle (below) is what
-            # actually avoids the issue #4 templates-menu race, not extra delay.
-            if _is_unsettled_title(win.get_title() or ""):
-                if attempts[0] > _WIN_INIT_MAX_ATTEMPTS:
-                    # Window never settled (rare) — inject anyway so the
-                    # extension still works; route through the low-prio idle.
-                    GLib.idle_add(self._deferred_init_window, win, priority=GLib.PRIORITY_LOW)
-                    return GLib.SOURCE_REMOVE
-                return GLib.SOURCE_CONTINUE
-            GLib.idle_add(self._deferred_init_window, win, priority=GLib.PRIORITY_LOW)
-            return GLib.SOURCE_REMOVE
-
-        GLib.timeout_add(_WIN_INIT_RETRY_MS, _try)
+        # Title resolved to a real location (not "Loading…") is the latest of
+        # the readiness signals. PRIORITY_LOW on the injection is what actually
+        # avoids the issue #4 race.
+        common.run_when_ready(
+            win,
+            "_mc_window_init_pending",
+            ("notify::title",),
+            lambda w: not _is_unsettled_title(w.get_title() or ""),
+            self._deferred_init_window,
+        )
 
     def _deferred_init_window(self, win: Gtk.Window) -> bool:
         """Low-priority idle wrapper around _init_window (always one-shot)."""

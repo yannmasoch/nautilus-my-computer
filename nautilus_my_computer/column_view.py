@@ -87,8 +87,6 @@ def _column_sort_variant(ext) -> GLib.Variant:
 # children (vbox, global_search_page) are added via gtk_stack_add_child
 # with no name, so this name can never collide with anything of theirs.
 _SLOT_STACK_CHILD_NAME = "mc-column"
-_SLOT_INIT_RETRY_MS = 20  # retry interval while waiting for a new slot to settle
-_SLOT_INIT_MAX_ATTEMPTS = 100  # ~2s budget, mirrors main.py's _WIN_INIT_MAX_ATTEMPTS
 
 # The same local path under either scheme (issue #187): the chain swaps one
 # root for the other when the slot location moves between them.
@@ -3211,8 +3209,6 @@ def _schedule_slot_init(ext, win: Gtk.Window, slot: Gtk.Widget | None) -> None:
         slot,
         "_mc_column_view",
         functools.partial(_do_inject_into_slot, ext, win),
-        retry_ms=_SLOT_INIT_RETRY_MS,
-        max_attempts=_SLOT_INIT_MAX_ATTEMPTS,
     )
 
 

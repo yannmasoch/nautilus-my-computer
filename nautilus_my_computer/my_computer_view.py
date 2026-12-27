@@ -128,8 +128,6 @@ VIEW_DISKINFO = "diskinfo"  # visible_view token -- our panel, elected on this s
 # children (vbox, global_search_page) are added via gtk_stack_add_child
 # with no name, so this name can never collide with anything of theirs.
 _SLOT_STACK_CHILD_NAME = "mc-computer"
-_SLOT_INIT_RETRY_MS = 20  # retry interval while waiting for a new slot to settle
-_SLOT_INIT_MAX_ATTEMPTS = 100  # ~2s budget, mirrors main.py's _WIN_INIT_MAX_ATTEMPTS
 # Put on a slot's native content while it is on computer:///, so Nautilus's own
 # drive list is never painted (#260). Paint only: the widget tree is untouched.
 _HIDDEN_NATIVE_CSS_CLASS = "vanilla-diskinfo-view-hidden"
@@ -1223,8 +1221,6 @@ def _schedule_slot_init(ext, win: Gtk.Window, slot: Gtk.Widget | None) -> None:
         slot,
         "_mc_computer",
         functools.partial(_do_inject_into_slot, ext, win),
-        retry_ms=_SLOT_INIT_RETRY_MS,
-        max_attempts=_SLOT_INIT_MAX_ATTEMPTS,
         is_settled=_slot_idle,
     )
 

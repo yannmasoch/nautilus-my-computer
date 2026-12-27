@@ -481,6 +481,11 @@ def watch_slots(win: Gtk.Window, on_slot) -> None:
     )
 
 
+# Longest run_when_ready waits for a signal before acting anyway (slow network
+# location, window whose title never settles).
+_READY_FALLBACK_MS = 2000
+
+
 def _slot_settled(slot: Gtk.Widget) -> bool:
     try:
         return slot.get_property("location") is not None
@@ -488,51 +493,83 @@ def _slot_settled(slot: Gtk.Widget) -> bool:
         return True
 
 
+def run_when_ready(obj, key: str, signals: tuple, is_ready, action) -> None:
+    """Call `action(obj)` once, on a PRIORITY_LOW idle, when `is_ready(obj)`
+    holds, rechecking on each of `signals`.
+
+    `is_ready` is checked again right before the call: a navigation can start
+    between queueing the idle and running it (#258). After _READY_FALLBACK_MS
+    the action runs anyway. `key` names a pending flag set on `obj`, so a
+    second call while waiting does nothing. A destroyed `obj` cancels."""
+    if getattr(obj, key, False):
+        return
+    setattr(obj, key, True)
+    handlers = []
+    sources = {"idle": 0, "fallback": 0}
+    expired = False
+
+    def _finish() -> None:
+        for handler in handlers:
+            obj.disconnect(handler)
+        handlers.clear()
+        for name, source in sources.items():
+            if source:
+                GLib.source_remove(source)
+                sources[name] = 0
+        setattr(obj, key, False)
+
+    def _check(*_args) -> None:
+        if not sources["idle"] and (expired or is_ready(obj)):
+            sources["idle"] = GLib.idle_add(_run, priority=GLib.PRIORITY_LOW)
+
+    def _run() -> bool:
+        sources["idle"] = 0
+        if expired or is_ready(obj):
+            _finish()
+            action(obj)
+        return GLib.SOURCE_REMOVE
+
+    def _expire() -> bool:
+        nonlocal expired
+        expired = True
+        sources["fallback"] = 0
+        _check()
+        return GLib.SOURCE_REMOVE
+
+    handlers.extend(obj.connect(signal, _check) for signal in signals)
+    handlers.append(obj.connect("destroy", lambda *_args: _finish()))
+    sources["fallback"] = GLib.timeout_add(_READY_FALLBACK_MS, _expire)
+    _check()
+
+
 def schedule_slot_init(
     slot: Gtk.Widget,
     marker_attr: str,
     do_inject,
     *,
-    retry_ms: int = 20,
-    max_attempts: int = 100,
     is_settled=_slot_settled,
 ) -> None:
     """Defer `do_inject(slot)` until `is_settled(slot)` (by default, once
-    `slot`'s location resolves), mirroring main.py's
-    _schedule_window_init/_deferred_init_window (issue #4: widget-tree
-    changes during files_view_begin_loading race Nautilus-core's
-    templates-menu rebuild). Idempotent via marker_attr, an attribute
-    `do_inject` itself sets on `slot` once injection succeeds -- callers pass
-    a distinct attribute name per feature so two features can each inject
-    into the same slot independently.
-
-    `is_settled` is checked again right before injecting: a navigation can
-    start between queueing the idle and running it (#258). Once
-    max_attempts is used up, `do_inject` runs anyway."""
+    `slot`'s location resolves), mirroring main.py's _schedule_window_init
+    (issue #4: widget-tree changes during files_view_begin_loading race
+    Nautilus-core's templates-menu rebuild). Idempotent via marker_attr, an
+    attribute `do_inject` itself sets on `slot` once injection succeeds --
+    callers pass a distinct attribute name per feature so two features can
+    each inject into the same slot independently."""
     if getattr(slot, marker_attr, None) is not None:
         return
-    attempts = [0]
 
-    def _try() -> bool:
-        if getattr(slot, marker_attr, None) is not None:
-            return GLib.SOURCE_REMOVE
-        attempts[0] += 1
-        settled = is_settled(slot)
-        if not settled and attempts[0] <= max_attempts:
-            return GLib.SOURCE_CONTINUE
-        GLib.idle_add(_inject, priority=GLib.PRIORITY_LOW)
-        return GLib.SOURCE_REMOVE
-
-    def _inject() -> bool:
-        if getattr(slot, marker_attr, None) is not None:
-            return GLib.SOURCE_REMOVE
-        if attempts[0] <= max_attempts and not is_settled(slot):
-            GLib.timeout_add(retry_ms, _try)
-        else:
+    def _inject(slot) -> None:
+        if getattr(slot, marker_attr, None) is None:
             do_inject(slot)
-        return GLib.SOURCE_REMOVE
 
-    GLib.timeout_add(retry_ms, _try)
+    run_when_ready(
+        slot,
+        f"{marker_attr}_pending",
+        ("notify::location", "notify::allow-stop"),
+        is_settled,
+        _inject,
+    )
 
 
 _NAUTILUS_VERSION_CACHE = None
