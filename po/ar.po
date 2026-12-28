@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: nautilus-my-computer\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-01 11:48-0800\n"
-"PO-Revision-Date: 2026-12-25 14:51+0000\n"
+"PO-Revision-Date: 2026-12-29 12:51+0000\n"
 "Last-Translator: Yann Masoch\n"
 "Language-Team: Arabic\n"
 "Language: ar\n"
@@ -215,12 +215,12 @@ msgstr "اضف الى الإشارات المرجعية"
 #: nautilus_my_computer/context_menu.py
 #: nautilus_my_computer/preferred_folders.py
 msgid "Unpin from My Computer"
-msgstr ""
+msgstr "الغاء من منظور الكمبيوتر"
 
 #: nautilus_my_computer/context_menu.py
 #: nautilus_my_computer/preferred_folders.py
 msgid "Pin to My Computer"
-msgstr ""
+msgstr "وضع في منظور الكمبيوتر"
 
 #: nautilus_my_computer/context_menu.py
 msgid "New Folder…"
@@ -264,15 +264,15 @@ msgstr "عام"
 
 #: nautilus_my_computer/main.py
 msgid "Computer view"
-msgstr "عرض الكمبيوتر"
+msgstr "منظور الكمبيوتر"
 
 #: nautilus_my_computer/main.py
 msgid "Start on the Computer view"
-msgstr "البدء في عرض الكمبيوتر"
+msgstr "البدء في منظور الكمبيوتر"
 
 #: nautilus_my_computer/main.py
 msgid "Launch directly to the Computer view instead of Home"
-msgstr "الفتح مباشرة على عرض الكمبيوتر بدلاً من المجلد الرئيسي"
+msgstr "افتح مباشرة على منظور الكمبيوتر بدلاً من المجلد الرئيسي"
 
 #: nautilus_my_computer/main.py
 msgid "Panel visibility"
@@ -496,6 +496,5 @@ msgid "{first} and {second}"
 msgstr "{first} و{second}"
 
 #: nautilus_my_computer/widgets.py
-#, fuzzy
 msgid "Dimensions"
 msgstr "أبعاد"
