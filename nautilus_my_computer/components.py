@@ -34,6 +34,27 @@ def set_row_drop_active(row: Gtk.Widget, active: bool) -> None:
         row.unset_state_flags(Gtk.StateFlags.DROP_ACTIVE)
 
 
+def release_on_close(popover: Gtk.Popover, action_prefix: str | None = None) -> None:
+    """Free a popover built for a single use, and what its actions captured, once closed.
+
+    set_parent() makes the parent own the popover until unparent(), so one built
+    per click would otherwise stay attached for good (#243).
+    """
+
+    def release(popover: Gtk.Popover) -> bool:
+        if action_prefix is not None:
+            # The action group can outlive the popover (seen on GTK 4.18), along
+            # with every widget its callbacks captured.
+            popover.insert_action_group(action_prefix, None)
+        if popover.get_parent() is not None:
+            popover.unparent()
+        return GLib.SOURCE_REMOVE
+
+    # A menu closes before it activates the clicked item, which still needs the
+    # action group and the parent: release on the next idle, not right away.
+    popover.connect("closed", lambda popover: GLib.idle_add(release, popover))
+
+
 def show_rename_popover(parent: Gtk.Widget, uri: str, on_renamed, *, item_kind: str) -> None:
     """Show the Nautilus-style single-item rename editor.
 
@@ -48,6 +69,7 @@ def show_rename_popover(parent: Gtk.Widget, uri: str, on_renamed, *, item_kind: 
     popover.set_position(Gtk.PositionType.BOTTOM)
     popover.set_autohide(True)
     popover.connect("unmap", lambda *_args: set_row_active(parent, False))
+    release_on_close(popover)
 
     def keep_anchor_active() -> bool:
         # The right-click's button release clears ACTIVE after the popover

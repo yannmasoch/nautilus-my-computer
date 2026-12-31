@@ -216,6 +216,16 @@ from nautilus_my_computer.common import (
 from nautilus_my_computer.components import set_row_drop_active
 
 
+def _on_card_click(gesture, n_press: int, x: float, y: float, handler, win: Gtk.Window) -> None:
+    """Pass a card's click to handler, reading the card from the gesture.
+
+    GTK holds signal handlers in C, where Python's garbage collector cannot see
+    them. A card connected to its own controller, as user data or through a bound
+    method, would never be freed once the panel is rebuilt (#243).
+    """
+    handler(gesture, n_press, x, y, win, gesture.get_widget())
+
+
 class MyComputerDiskCard(Gtk.Box):
     """Self-contained card: renders one MountInfo as a grid card or a list row."""
 
@@ -247,8 +257,8 @@ class MyComputerDiskCard(Gtk.Box):
         # FlowBox's own competing click gesture.
         click = Gtk.GestureClick()
         click.set_button(0)
-        click.connect("pressed", self._ext._on_card_pressed, self._win, self)
-        click.connect("released", self._ext._on_card_released, self._win, self)
+        click.connect("pressed", _on_card_click, ext._on_card_pressed, win)
+        click.connect("released", _on_card_click, ext._on_card_released, win)
         self.add_controller(click)
 
     @property
@@ -461,8 +471,8 @@ class MyComputerFolderCard(Gtk.Widget):
             # FlowBox's own competing click gesture.
             click = Gtk.GestureClick()
             click.set_button(0)
-            click.connect("pressed", self._ext._on_card_pressed, self._win, self)
-            click.connect("released", self._ext._on_card_released, self._win, self)
+            click.connect("pressed", _on_card_click, ext._on_card_pressed, win)
+            click.connect("released", _on_card_click, ext._on_card_released, win)
             self.add_controller(click)
 
             self._wire_drag()
@@ -479,13 +489,15 @@ class MyComputerFolderCard(Gtk.Widget):
         return self.model.nav_uri
 
     def _wire_reorder_preview(self) -> None:
-        """Persist a FlowBox reorder only after a successful MOVE drop."""
+        """Persist a FlowBox reorder only after a successful MOVE drop.
+
+        Handlers read the card from their controller, see _on_card_click."""
         motion = Gtk.DropControllerMotion()
-        motion.connect("enter", self._on_reorder_enter)
+        motion.connect("enter", lambda c, *args: c.get_widget()._on_reorder_enter(c, *args))
         self.add_controller(motion)
 
         drop = Gtk.DropTarget.new(MyComputerFolderCard, Gdk.DragAction.MOVE)
-        drop.connect("drop", self._on_reorder_drop)
+        drop.connect("drop", lambda t, *args: t.get_widget()._on_reorder_drop(t, *args))
         self.add_controller(drop)
 
     def _on_reorder_drop(self, _target, value, _x, _y) -> bool:
@@ -555,10 +567,11 @@ class MyComputerFolderCard(Gtk.Widget):
         # BUBBLE-phase click gesture above so a drag on primary press isn't
         # shadowed by it.
         drag.set_propagation_phase(Gtk.PropagationPhase.CAPTURE)
-        drag.connect("prepare", self._on_drag_prepare)
-        drag.connect("drag-begin", self._on_drag_begin)
-        drag.connect("drag-end", self._on_drag_end)
-        drag.connect("drag-cancel", self._on_drag_cancel)
+        # Read the card from the source, see _on_card_click.
+        drag.connect("prepare", lambda s, *args: s.get_widget()._on_drag_prepare(s, *args))
+        drag.connect("drag-begin", lambda s, *args: s.get_widget()._on_drag_begin(s, *args))
+        drag.connect("drag-end", lambda s, *args: s.get_widget()._on_drag_end(s, *args))
+        drag.connect("drag-cancel", lambda s, *args: s.get_widget()._on_drag_cancel(s, *args))
         self.add_controller(drag)
 
     def _on_drag_prepare(self, _source, _x, _y):
@@ -589,6 +602,8 @@ class MyComputerFolderCard(Gtk.Widget):
             f"position {self.model.index}"
         )
         self._ext._reorder_placeholder = placeholder
+        # Also keeps this card, the wrapper's child, alive until drag-end if a live
+        # refresh replaces it mid-drag.
         self._ext._reorder_source_wrapper = src_wrapper
 
     def _on_drag_end(self, _source, _drag, _delete_data) -> None:
@@ -1076,7 +1091,14 @@ class MyComputerCardGroup(Gtk.Box):
         ext._attach_flow_shortcuts(self.flow, win)
 
         self._query = ""
-        self.flow.set_filter_func(self._filter_child)
+        # Weak: the FlowBox is our child, so a bound method would keep us both alive.
+        group_ref = weakref.ref(self)
+
+        def filter_child(child: Gtk.FlowBoxChild) -> bool:
+            group = group_ref()
+            return group is None or group._filter_child(child)
+
+        self.flow.set_filter_func(filter_child)
 
         self.append(self.flow)
 
