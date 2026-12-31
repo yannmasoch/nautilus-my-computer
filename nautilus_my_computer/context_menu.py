@@ -12,6 +12,7 @@ gi.require_version("Gtk", "4.0")
 from gi.repository import Gio, GLib, Gtk
 
 from nautilus_my_computer.common import _, _native
+from nautilus_my_computer.components import release_on_close
 
 
 @dataclasses.dataclass
@@ -76,6 +77,7 @@ class ContextMenu:
         popover.set_has_arrow(False)
         popover.set_parent(parent)
         popover.insert_action_group(prefix, built.action_group)
+        release_on_close(popover, prefix)
         return popover
 
 
